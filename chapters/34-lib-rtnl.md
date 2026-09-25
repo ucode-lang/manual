@@ -1,4 +1,4 @@
-# The routing netlink interface
+# rtnl: routing and interfaces via netlink
 
 The `rtnl` module talks to the kernel's `NETLINK_ROUTE` socket: it reads and changes links,
 addresses, routes, neighbours, rules and the rest of the routing state, and it subscribes to

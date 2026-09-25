@@ -1,4 +1,4 @@
-# The example programs
+# The six example programs
 
 Source files referenced in this chapter: `examples/execute-string.c`,
 `examples/execute-file.c`, `examples/native-function.c`,

@@ -1,4 +1,4 @@
-# The event loop
+# uloop: the event loop
 
 `uloop` is the loop that ucode's asynchronous work runs on. It is not an optional extra
 sitting beside the language: the `uloop` module owns the single event loop that the

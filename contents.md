@@ -187,6 +187,8 @@ your own C program. Part V is about where ucode lives in the wild.
     editor syntax files.
 ## Appendices
 
+Only G exists today; A to F are the ones still to write.
+
 - **A. Keywords and grammar** · The reserved words and a syntax summary.
 - **B. Operator precedence** · The table, verified against the compiler.
 - **C. Builtin index** · Every builtin and module function in one alphabetical list.

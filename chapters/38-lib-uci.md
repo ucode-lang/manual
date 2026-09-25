@@ -1,4 +1,4 @@
-# The UCI configuration system
+# uci
 
 `libuci` is OpenWrt's configuration library: the `/etc/config` files that describe the network,
 the firewall and everything else, plus the staged-change model that lets a program modify them

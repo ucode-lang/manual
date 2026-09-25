@@ -131,7 +131,7 @@ the other way.
 |---|---|
 | `ucv_boolean_new`, `ucv_int64_new`, `ucv_uint64_new`, `ucv_double_new`, `ucv_string_new`, `ucv_string_new_length`, `ucv_stringbuf_finish` | `ucv_array_get`, `ucv_object_get`, `ucv_property_get` |
 | `ucv_array_new`, `ucv_array_new_length`, `ucv_object_new`, `ucv_regexp_new` | `uc_fn_arg`, `uc_fn_this`, `uc_vm_stack_peek` |
-| `ucv_cfunction_new`, `ucv_closure_new`, `ucv_resource_new` | `ucv_prototype_get`, `ucv_resource_data` |
+| `ucv_cfunction_new`, `ucv_resource_new` | `ucv_prototype_get`, `ucv_resource_data` |
 | `ucv_array_pop`, `ucv_array_shift` | `ucv_object_foreach`'s `val`, and `ucv_array_sort` comparator arguments |
 | `uc_vm_stack_pop`, `uc_vm_invoke`, `uc_vm_execute`'s `retval` | the `scope` returned by `uc_vm_scope_get` |
 | `ucv_to_string`, `ucv_to_jsonstring`, `ucv_to_number`, `ucv_key_set`'s return | `uc_vm_exception_object`'s return — see chapter 46 |
@@ -241,10 +241,10 @@ printf("%s\n", ucv_string_get(ucv_object_get(o, "name", NULL)));   /* does not c
 
 > **A ucode string is a length, not a C string.** `ucv_string_length()` is authoritative; the bytes may
 > contain NULs, and `ucv_string_new_length()` copies exactly `length` bytes without appending a
-> terminator. In the current implementation the byte after the characters does happen to be zero — heap
-> strings are allocated with `xcalloc()` plus one spare byte, and the short strings stored inside the
-> pointer word have zeros in the remaining bytes — so `ucv_string_get()` usually works where a C string is
-> expected. Do not depend on it. When calling into C, copy:
+> terminator. Handing the characters to a C string function is still safe: heap strings are allocated
+> with `xcalloc()` for `length + 1` bytes, and the short strings packed inside the pointer word have
+> zeros in the remaining bytes, so a zero byte always follows the characters. What truncates such a
+> read is an embedded NUL, which is why the length is the field to trust. When calling into C, copy:
 >
 > ```c
 > char *c = strndup(ucv_string_get(v), ucv_string_length(v));
@@ -619,7 +619,6 @@ stores and returns a new reference to it, or `NULL` on failure; the others retur
 ```c
 bool ucv_is_truish(uc_value_t *v);
 bool ucv_is_equal(uc_value_t *a, uc_value_t *b);
-bool ucv_compare(int how, uc_value_t *a, uc_value_t *b, int *deltap);
 ```
 
 `ucv_is_truish()` implements the script's notion of truth: numbers are false at zero and — unlike most
@@ -628,15 +627,9 @@ empty or not.
 
 `ucv_is_equal()` is a strict, type-exact comparison: different types are never equal, so `ucv_is_equal()`
 says no for the integer `1` and the double `1.0` even though the script's `==` says yes. Use it when you
-want identity in the sense of chapter 6's `===`.
-
-`ucv_compare()` is the general comparison the interpreter itself uses — it applies the numeric coercion of
-`ucv_to_number()`, compares strings bytewise, compares two same-typed non-scalars by address, and writes
-`-1`, `0` or `1` into `*deltap` (or `2` when an operand has no numeric value, in which case every
-comparison but `!=` comes out false). Its `how` argument is however one of the VM's internal instruction
-opcodes (`I_EQ`, `I_NE`, `I_LT`, …), which are defined in `ucode/internal/vm.h`, a header that is not
-installed. Treat `ucv_compare()` as effectively internal: convert the operands with `ucv_to_number()` and
-compare, or use `ucv_is_equal()`.
+want identity in the sense of chapter 6's `===`. To compare two values the way the script's `<` and `>`
+do, convert both with `ucv_to_number()` first — that is the coercion the interpreter itself applies — and
+compare the doubles; there is no public three-way comparator.
 
 ## Rendering and conversion
 
@@ -728,11 +721,10 @@ non-callable value stored under `__call__` does not make the value callable.
 function, for invocation, or an object, for delegation, so a caller that means to invoke checks
 `ucv_is_callable()` on the result first. It looks at the prototype chain only, not at the value's own keys,
 and it does not honour `__call__` itself; it is how the runtime finds `__get__`, `__set__` and friends
-(chapter 12), and `__len__` and `__tostring__`. A closure over an already-compiled script function is built
-by the internal `ucv_closure_new()`, declared in `include/ucode/internal/types.h` and hidden; the public
-route to a script-defined function is a lookup in the global scope, and the route to a program's entry
-function is `uc_program_main()` (chapter 43). Chapter 44 deals with writing the functions; chapter 45 with
-`ucv_resource_*`, which have a lifetime model of their own.
+(chapter 12), and `__len__` and `__tostring__`. A closure over an already-compiled script function has no
+public constructor; the public route to a script-defined function is a lookup in the global scope, and
+the route to a program's entry function is `uc_program_main()` (chapter 43). Chapter 44 deals with
+writing the functions; chapter 45 with `ucv_resource_*`, which have a lifetime model of their own.
 
 Two remaining groups are worth knowing by name:
 

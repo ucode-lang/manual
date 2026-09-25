@@ -1,4 +1,4 @@
-# Resolving DNS names
+# resolv and network addresses
 
 The `resolv` module answers DNS questions directly, without help from libc's resolver
 routines and without involving the event loop: `query()` sends its packets, waits, and returns

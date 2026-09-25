@@ -1,4 +1,4 @@
-# digests, compression, base64 and hex
+# digest, zlib, base64 and hex
 
 Three separate pieces of machinery live under this heading because they are used together:
 the `digest` module for hashing, the `zlib` module for compression, and the base64 and

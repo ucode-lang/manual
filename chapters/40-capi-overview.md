@@ -36,10 +36,6 @@ Inside the build tree, without installing anything:
 $ cc -std=gnu11 -I include program.c -o program -L build -lucode -Wl,-rpath,$PWD/build
 ```
 
-The library carries a `SOVERSION` (0 by default, overridable with `-DSOVERSION=n` at configure time). The
-headers and the library must come from the same source version; the API is not stable across releases in
-the sense of a guarantee, though it has moved slowly.
-
 Include one umbrella header, or pick the pieces you need:
 
 <!-- check: skip -->

@@ -1,4 +1,4 @@
-# Binary data: the struct module
+# struct and binary data
 
 Network programming, parsing driver ioctl responses, reading a binary TLV frame — all of
 these need a way to move between ucode values and packed bytes. The `struct` module does

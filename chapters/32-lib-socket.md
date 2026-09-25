@@ -45,8 +45,9 @@ The four accepted input forms are:
 
 - **A string** — `"host:port"` for IPv4, `"[addr]:port"` for IPv6 (with an optional
   `%interface` suffix for link-local addresses), or a filesystem path for a Unix socket.
-- **An array of four or six numbers** — a raw address without a port, which comes out as
-  port `0`.
+- **An array of address bytes** — four numbers for IPv4, sixteen for IPv6, most significant
+  byte first. This form carries no port, so one comes out as `0`; any other length is
+  rejected the way a malformed string is.
 - **An address object** — `{ address: "192.168.0.1", port: 8080 }`, optionally with
   `family`, `flowinfo` and `interface`. A Unix address is `{ path: "..." }`.
 - **An object with `address` omitted but `path` present**, which is a Unix address.

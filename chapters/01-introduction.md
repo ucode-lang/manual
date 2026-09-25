@@ -61,8 +61,8 @@ destructuring, no default parameters, and no `typeof` operator —
 `try`/`catch` does exist and catches real exception objects; there
 is no `finally` clause (chapter 14). `==` on arrays and objects
 compares identity, as in JavaScript, so a copy of a structure is not equal to its
-original, and the integer type is 64-bit signed with `/` always yielding a
-double (chapter 6). Chapter 19 lists the differences in one place; they are worth
+original, and the integer type is 64-bit signed with `/` on two integers
+truncating toward zero (chapter 6). Chapter 19 lists the differences in one place; they are worth
 reading before writing anything longer than a line.
 
 **From Lua.** ucode replaces Lua in the same niche that Lua occupied in OpenWrt, and the

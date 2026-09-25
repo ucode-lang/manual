@@ -324,7 +324,8 @@ If you write **JavaScript**: forget methods on values, `for…of`, destructuring
 `class`, `Array.isArray`, template tag functions (template *literals* do exist, chapter 9), automatic
 semicolon insertion, `>>>`, `typeof` — the function `type(v)` returning a string is all there is — and
 `throw`, since `try`/`catch` exists but script code cannot raise an exception except through `die()`.
-Integer division truncates and `/` always produces a double; `==` on arrays and objects compares
+Integer division truncates — `7 / 2` is `3` — and a double operand lifts only the operation it is an
+operand of, not the value, so `4 / 3 * 1.0` is `1.0`; `==` on arrays and objects compares
 identity, as in JavaScript, not contents (chapter 6).
 
 If you write **shell**: `system()` returns the command's exit status as an integer, not

@@ -1,4 +1,4 @@
-# Serial ports
+# serial
 
 The `serial` module configures and drives a serial line: baud rate, framing, flow control, the modem
 control lines, and the read-behaviour knobs that decide when a `read()` returns. It is a thin

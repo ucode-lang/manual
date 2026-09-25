@@ -1,4 +1,4 @@
-# Mathematical functions
+# math
 
 The `math` module is a flat namespace of about forty functions plus fifteen named
 constants: the trigonometric, exponential and rounding operations of the C math library, and

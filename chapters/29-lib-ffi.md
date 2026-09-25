@@ -86,10 +86,10 @@ import * as ffi from "ffi";
 ffi.import("libc.so.6", "int uc_no_such_symbol(void);");
 ```
 
-A malformed declaration is reported as an exception carrying the C parser's own message —
-`invalid C type: ')' expected near '<eof>'` — and is catchable like any other error, which
-means a script can wrap its declarations in `try`/`catch` and recover rather than dying on
-the first bad prototype. An unresolved symbol raises at runtime instead:
+Both failures are exceptions raised while `import()` runs, and both are catchable like any
+other error, which means a script can wrap its declarations in `try`/`catch` and recover
+rather than dying on the first bad prototype. A malformed declaration carries the C parser's
+own message — `invalid C type: ')' expected near '<eof>'` — and an unresolved symbol carries
 `unable to resolve symbol 'uc_no_such_symbol' in library`. A missing symbol is fatal to the
 whole `import` call rather than leaving that one entry unset, so a script that wants to use
 a symbol that may not exist imports it on its own and catches the failure.
