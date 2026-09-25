@@ -683,7 +683,7 @@ wrong hands a closure to `ucv_resource_value_set`, which is the case the accesso
 `type->free` is called with the data — the host's pointer for a plain resource, the inline block for an
 extended one — after the slots have been released, and it is the only teardown hook there is. There is no
 `__gc` metamethod and no finaliser a script can install (chapter 18), and `__delete__` is something else
-entirely: the key-deletion hook of chapter 11. So whatever a resource must not leak goes in that callback,
+entirely: the key-deletion hook of chapter 12. So whatever a resource must not leak goes in that callback,
 and nothing else does.
 
 For a plain resource the callback is where the host frees what it allocated, since the value never owned the

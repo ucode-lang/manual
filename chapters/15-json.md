@@ -235,7 +235,7 @@ print(src.list[1].n, " ", copy.list[1].n, "\n");
 
 It is worth knowing what such a round trip changes. Integers stay integers and doubles
 stay doubles across the wire, but a string containing an embedded NUL byte does survive
-parsing (length-preserving `ucv_string_new_length`, `types.c:1710`) while a *key*
+parsing (length-preserving `ucv_string_new_length`, `types.c:1705`) while a *key*
 containing one was truncated when it was stored, so key truncation is permanent. `NaN`
 returns as the string `"NaN"`. Prototypes, resources and the identity of nested objects
 are all lost, and any function in the tree comes back as an ordinary string.

@@ -614,6 +614,12 @@ Own keys and numeric array indices win over metamethods, and the metamethods are
 needs to reach the storage beneath itself instead of recursing. `ucv_key_set()` retains the value it
 stores and returns a new reference to it, or `NULL` on failure; the others return borrowed references.
 
+`ucv_key_delete()` returns whether the key was removed. An object removes an own key directly; an array
+or a resource has no own-key storage, so for those a `__delete__` is the only way a key gets handled, and
+a value with neither the storage nor the metamethod raises a reference error instead of returning false.
+An array index is refused on the delete path without consulting a metamethod, since elements are
+positional and `ucv_array_delete()` removes them.
+
 ## Truth, equality and ordering
 
 ```c

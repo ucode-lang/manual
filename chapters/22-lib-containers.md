@@ -279,7 +279,7 @@ printf("%J %J\n", reverse(a), a);
 `keys()` and `values()` work on objects only; on an array they return `null`, because an array's
 indices are not entries. An array has no room for named properties either: writing one is silently
 discarded, reading it back answers `null`, and `delete` refuses the array outright. A prototype
-carrying `__set__` and `__get__` is what gives an array named properties — chapter 12:
+carrying `__set__`, `__get__` and `__delete__` is what gives an array named properties — chapter 12:
 
 ```ucode
 let a = [10, 20];

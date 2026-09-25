@@ -36,8 +36,8 @@ print(5 / 0, " ", -5.0 / 0, " ", 0.0 / 0, " ", 5 % 0, " ", NaN != NaN, "\n");
 Infinity Infinity Infinity NaN true
 ```
 
-Both the integer path and the double path behave this way (`vm.c:1917` and
-`vm.c:2013`), so `-5.0 / 0` is positive infinity and `0.0 / 0` is infinity rather
+Both the double path (`vm.c:1913-1915`) and the integer path (`vm.c:2008-2010`)
+behave this way, so `-5.0 / 0` is positive infinity and `0.0 / 0` is infinity rather
 than `NaN`. The last two columns show where this leaves you: `5 % 0` goes through
 `fmod()` and really is `NaN`, and `NaN != NaN` is true only because it is computed by
 a path that handles `NaN` properly. Overflow, likewise, wraps silently; there is no
@@ -212,7 +212,8 @@ print(i++, " ", i, " ", ++i, " ", -i, "\n");
 
 `delete` removes a key from an object and reports whether anything went away. It
 applies to object keys only; deleting an array index raises an error, because an array
-has no removable gaps:
+has no removable gaps, and a named key of an array can be handled only by a metamethod
+the array's prototype carries (chapter 12):
 
 ```ucode
 let o = { a: 1, b: 2 };

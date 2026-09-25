@@ -107,22 +107,25 @@ itself invokes at specific moments. ucode has exactly five:
 | `__call__(...)` | calling the value as a function |
 | `__tostring__()` | converting the value to a string |
 
-Arrays take part in `__get__` and `__set__` as well, but only for keys that are not indices: an
-array's prototype can serve named reads and writes, while integer keys always address elements and
-never reach a metamethod. `delete` is refused for arrays before any metamethod is consulted.
+Arrays take part in `__get__`, `__set__` and `__delete__` as well, but only for keys that are
+not indices: an array's prototype can serve named reads, writes and deletes, while integer
+keys always address elements and never reach a metamethod.
 
 ```ucode
 let store = {};
 let a = proto([], {
 	__set__: function (key, val) { store[key] = val; },
-	__get__: function (key) { return store[key]; }
+	__get__: function (key) { return store[key]; },
+	__delete__: function (key) { return delete store[key]; }
 });
 
 a.label = "lan";
 printf("%s %J %J\n", a.label, a, keys(store));
+printf("%s %J %J\n", delete a.label, a.label, keys(store));
 ```
 ```text
 lan [ ] [ "label" ]
+true null [ ]
 ```
 
 There are no metamethods for arithmetic or comparison. `+`, `<` and friends always
@@ -277,6 +280,14 @@ print(delete obj.keep, " ", delete obj.absent, " ", keys(obj), "\n");
 refusing to delete absent
 true false [ ]
 ```
+
+Arrays and resources have no own key storage, so for them `__delete__` is the only route
+by which a key can be removed at all. Where neither storage nor a metamethod can take the
+key, the delete raises `Reference error: left-hand side expression is not an object` — the
+error a plain array raises too — rather than answering `false`, which would read as though
+the key simply had not been there. Array indices stay outside the whole arrangement:
+elements are positional and `splice()` removes them, so `delete a[0]` is refused before any
+metamethod is consulted.
 
 `__call__` makes a value callable. It receives the call's arguments in the ordinary
 way, with `this` bound to the callable value:

@@ -165,7 +165,7 @@ The interpreter raises four categories of its own, and `die()` and `assert()` ad
 |---|---|---|
 | `Error` | `die()`, `assert()` | the message given, or `Died` / `Assertion failed` |
 | `Type error` | an operation applied to the wrong kind of value | `left-hand side is not a function`, `unable to convert object to number` |
-| `Reference error` | dereferencing through `null` | `left-hand side expression is null` |
+| `Reference error` | dereferencing through `null`, or a key operation the value kind cannot carry | `left-hand side expression is null`, `left-hand side expression is not an object` |
 | `Syntax error` | compilation, including `loadstring()` and `loadfile()` | `Unexpected token`, `Expecting ';'` |
 | `Runtime error` | the loader and the file-level machinery | `No module named 'x' could be found`, `Unable to open source file ...` |
 
