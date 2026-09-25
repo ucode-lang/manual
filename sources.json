@@ -1,0 +1,68 @@
+{
+    "comment": "The revisions this book's quotations were read at. A quoted line number means nothing without the commit it was counted from, so every quoted repository is pinned here. manual/tools/link-sources.py resolves the quoted paths against these revisions and writes the appendix of permalinks.",
+    "repositories": {
+        "firewall4": {
+            "branch": "master",
+            "date": "2026-08-27",
+            "revision": "c2ae8c8940a89407da32fbd662d4010ee2c9bbe6",
+            "role": "the nftables frontend built as ucode programmes",
+            "url": "https://github.com/openwrt/firewall4"
+        },
+        "luci": {
+            "branch": "master",
+            "date": "2026-09-16",
+            "revision": "06e111ab07b902f2a746fcd465763eb78e2acf35",
+            "role": "the web management interface built on ucode",
+            "url": "https://github.com/openwrt/luci"
+        },
+        "netifd": {
+            "branch": "master",
+            "date": "2026-09-11",
+            "revision": "06d06c86d757196e56bb13a1a8d6d69df7cad04d",
+            "role": "an interface daemon embedding the library",
+            "url": "https://github.com/openwrt/netifd"
+        },
+        "openwrt": {
+            "branch": "master",
+            "date": "2026-09-24",
+            "revision": "e2aa1d759647837a9e82e22ed5db9a3b79b27cc2",
+            "role": "the distribution tree carrying the packages",
+            "url": "https://github.com/openwrt/openwrt"
+        },
+        "openwrt-24.10": {
+            "branch": "openwrt-24.10",
+            "date": "2026-09-23",
+            "revision": "352c0791754aba986a2ed7504be7a033189cfca7",
+            "role": "the released branch of the same tree",
+            "url": "https://github.com/openwrt/openwrt"
+        },
+        "rpcd": {
+            "branch": "master",
+            "date": "2026-07-19",
+            "revision": "e37ed9d814699098eb7e26c8b33c054840782dfb",
+            "role": "the RPC bus daemon with the ucode plugin",
+            "url": "https://github.com/openwrt/rpcd"
+        },
+        "ucode": {
+            "branch": "main",
+            "date": "2026-09-24",
+            "revision": "be5bbfcf9f5f261ab5389043f326c5306571c55f",
+            "role": "the interpreter this book documents",
+            "url": "https://github.com/ucode-lang/ucode"
+        },
+        "uhttpd": {
+            "branch": "master",
+            "date": "2026-08-24",
+            "revision": "373145f72c884c36a2b16f7f47e74ffae06bd754",
+            "role": "the HTTP server the ucode plugin serves",
+            "url": "https://github.com/openwrt/uhttpd"
+        },
+        "uwsd": {
+            "branch": "master",
+            "date": "2026-09-10",
+            "revision": "1450021ba05a6a801e8c0ad446e3b2d8458ba976",
+            "role": "the resident websocket and HTTP server",
+            "url": "https://github.com/jow-/uwsd"
+        }
+    }
+}

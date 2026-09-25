@@ -1,0 +1,12 @@
+# Authoring & review artifacts (local only, not part of the published book)
+/research/
+/review/
+/tools/
+
+# Rendered output (built by render/render.py and CI)
+/dist/
+
+# Python debris
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,148 @@
+/* ucode manual -- screen and print styles.
+   The Pygments token colours are appended at build time, scoped to .codeblock. */
+
+:root {
+  --ink: #21262d;
+  --muted: #6b7280;
+  --accent: #0b6e99;
+  --rule: #d9dce3;
+  --code-bg: #f6f8fa;
+  --bar-bg: #eef1f4;
+  --ok: #1a7f37;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 46rem;
+  padding: 2.5rem 1.25rem 5rem;
+  background: #fff;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 2.2rem 0 0.9rem;
+}
+
+h1 { font-size: 1.9rem; margin-top: 1.2rem; }
+h2 { font-size: 1.45rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.2rem; }
+h4, h5, h6 { font-size: 1.05rem; }
+
+/* the front matter: title, subtitle, reading order, parts */
+.frontmatter h1 { font-size: 2.6rem; margin-bottom: 0.2rem; }
+.frontmatter h3 { color: var(--muted); font-weight: 400; font-size: 1.15rem; margin-top: 0.4rem; }
+.frontmatter h2 { margin-top: 3rem; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+code {
+  font-family: "SFMono-Regular", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+  font-size: 0.85em;
+  background: var(--code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+
+.codeblock {
+  margin: 1.1rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+
+.codebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.25rem 0.5rem 0.25rem 1rem;
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--rule);
+}
+
+.codelang {
+  font-family: "SFMono-Regular", Consolas, "DejaVu Sans Mono", Menlo, monospace;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.copybtn {
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.copybtn:hover { color: var(--ink); border-color: var(--muted); }
+.copybtn.done { color: var(--ok); border-color: var(--ok); }
+
+.codeblock pre {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  background: transparent;
+}
+
+.codeblock pre code {
+  display: block;
+  background: transparent;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+table {
+  border-collapse: collapse;
+  margin: 1.1rem 0;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+th, td { border: 1px solid var(--rule); padding: 0.35rem 0.6rem; text-align: left; }
+th { background: var(--bar-bg); }
+
+blockquote {
+  margin: 1.1rem 0;
+  padding: 0.1rem 1rem;
+  border-left: 4px solid var(--rule);
+  color: var(--muted);
+}
+
+li { margin: 0.25rem 0; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+
+/* print: the PDF build renders with this media, and so does paper */
+@page {
+  size: A4;
+  margin: 20mm 17mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: Georgia, serif;
+    font-size: 9pt;
+    color: #777;
+  }
+}
+
+@media print {
+  body { max-width: none; padding: 0; font-size: 10.5pt; }
+  .codebar { display: none; }
+  .chapter, .appendix { break-before: page; }
+  .frontmatter { break-after: page; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  .codeblock, table, blockquote, pre { break-inside: avoid; }
+  a { color: inherit; }
+}
