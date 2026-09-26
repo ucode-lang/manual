@@ -343,8 +343,7 @@ a failing one
   [reported: type=3 message=left-hand side is not a function]
   status=4 residue type=3 message=left-hand side is not a function
 then a healthy one again
-  [reported: type=3 message=left-hand side is not a function]
-  status=4 value=null residue=3
+  status=0 value=3 residue=0
 clearing the record only
   status=0 value=3
 and the default handler still reports properly
@@ -375,13 +374,13 @@ A run resets its own working state as it returns, with one exception, and it doe
 
 That table has two operational consequences, both of which the examples above demonstrate.
 
-The record is *sticky*, and the VM tests it between instructions. So a run that fails leaves a record whose
-type is not `EXCEPTION_NONE`, and the next program that runs on that VM reaches that test after its very
-first instruction and comes back as a failure of the earlier kind, having done almost nothing. The
-middle run of the handler example above is a healthy program that returned `status=4` with another
-program's message. Setting the type field back to `EXCEPTION_NONE` between runs is what makes a VM reusable;
-`uc_vm_call` performs that clear itself on entry, which is why the invoke-driven hosts of chapter 42
-do not see this, and which leaves `uc_vm_execute` the one path that does.
+The record is retained for a host to inspect, but it is not *sticky* across runs: both entry points into
+the interpreter, `uc_vm_execute` and `uc_vm_call`, clear it on entry. A run that fails therefore leaves its
+record in place for the host to read, and the next program that runs on that VM starts clean. The handler
+example above shows the pair: the failing run comes back `status=4` with the record set, and the healthy run
+that follows — with nothing done to the VM in between — comes back `status=0` with the record clear. A host
+that wants the record reads it before the next entry point clears it; no separate call is needed to keep the
+VM reusable.
 
 The break residue is subtler and worth a look, because nothing reports it. A run stopped by a break leaves
 the operand stack and the frame it was working in, on the theory that a resume will continue that run. A
@@ -909,7 +908,7 @@ In hook.uc, line 4, byte 11:
 
 status=4 visits=1
 a second failure reaches it again
-  [1 frames, 2 values on the stack, pending: left-hand side is not a function]
+  [1 frames, 4 values on the stack, pending: left-hand side is not a function]
 Type error: left-hand side is not a function
 In hook.uc, line 4, byte 11:
   (3 tail call frames omitted)

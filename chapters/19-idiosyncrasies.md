@@ -23,10 +23,10 @@ order.
 **Unary minus binds tighter than `**`.** `-2 ** 2` is `4`. In JavaScript it is a
 syntax error.
 
-**Division by zero is positive infinity, always.** `5 / 0`, `-5.0 / 0` and `0.0 / 0`
-are all `Infinity`. IEEE-754 would give `-Infinity`, `NaN` and a division-by-zero
-signal; the interpreter checks for a zero divisor and returns `INFINITY` before the
-hardware rule can apply. `5 % 0` does give `NaN`, because `%` goes through `fmod()`.
+**Division by zero is a value, not an error.** `5 / 0` is `Infinity`, `-5.0 / 0` is
+`-Infinity` and `0.0 / 0` is `NaN` — the IEEE-754 results, which the integer path
+reproduces itself. In C this would be a signal and in Python an exception.
+`5 % 0` is `NaN`, because `%` goes through `fmod()`. (Operators.)
 
 **Overflow wraps silently.** `2 ** 64` is `0`. There is no widening to double, no
 error, no warning.

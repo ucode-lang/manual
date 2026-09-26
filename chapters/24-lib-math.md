@@ -147,23 +147,19 @@ printf("%s %s %s\n", 7 / 2, -7 / 2, 7.0 / 2);
 3 -3 3.5
 ```
 
-Division by zero does not raise, does not produce `NaN`, and — unlike C — keeps no trace
-of the sign:
+Division by zero does not raise, and follows IEEE-754: the sign the division rules
+give it survives, and zero over zero is `NaN`:
 
 ```ucode
 printf("%s %s %s\n", 1 / 0, -1 / 0, 0.0 / 0);
 ```
 ```text
-Infinity Infinity Infinity
+Infinity -Infinity NaN
 ```
 
-`-1 / 0` is `Infinity`, not `-Infinity`, and `-1.0 / 0` and `1 / -0.0` agree with it: the
-sign of neither operand survives. `0.0 / 0` is IEEE-indeterminate and would be `NaN` in C,
-but here too it becomes `+Infinity`, so `isnan()` reports `false` for it. Two consequences
-are worth designing around. A computed value that has run off the end of the range cannot
-be told apart from one that divided a negative by zero — check the divisor before
-dividing. And code that expects `NaN` to flag an indeterminate result will not find it
-there.
+`-1 / 0` is `-Infinity`, and `-1.0 / 0` and `1 / -0.0` agree with it. `0.0 / 0` is
+IEEE-indeterminate and is `NaN`, as in C, so `isnan()` reports `true` for it. The
+operators chapter treats the division rules in full.
 
 ## Rounding
 

@@ -25,23 +25,23 @@ division yields the integer `1`, which the multiplication then converts), not `1
 takes the sign of its left operand and works on doubles too, since it
 is implemented with `fmod()`.
 
-Dividing by zero does not raise, and does not follow IEEE-754 sign rules. The virtual
-machine checks for a zero divisor before it does the division and returns positive
-infinity in every case:
+Dividing by zero does not raise, and follows IEEE-754: the infinity carries the sign
+the division rules give it, and zero over zero is `NaN`:
 
 ```ucode
 print(5 / 0, " ", -5.0 / 0, " ", 0.0 / 0, " ", 5 % 0, " ", NaN != NaN, "\n");
 ```
 ```text
-Infinity Infinity Infinity NaN true
+Infinity -Infinity NaN NaN true
 ```
 
-Both the double path (`vm.c:1913-1915`) and the integer path (`vm.c:2008-2010`)
-behave this way, so `-5.0 / 0` is positive infinity and `0.0 / 0` is infinity rather
-than `NaN`. The last two columns show where this leaves you: `5 % 0` goes through
-`fmod()` and really is `NaN`, and `NaN != NaN` is true only because it is computed by
-a path that handles `NaN` properly. Overflow, likewise, wraps silently; there is no
-automatic promotion to double:
+The double path (`vm.c:1913-1915`) is the hardware division itself, so `-5.0 / 0` is
+negative infinity and `0.0 / 0` is `NaN`. The integer path (`vm.c:2008-2014`) has no
+hardware answer to lean on and reproduces the same result itself: signed infinity with
+the sign of the numerator, `NaN` for `0 / 0`. The last two columns show where this
+leaves you: `5 % 0` goes through `fmod()` and really is `NaN`, and `NaN != NaN` is
+true only because it is computed by a path that handles `NaN` properly. Overflow,
+likewise, wraps silently; there is no automatic promotion to double:
 
 ```ucode
 print(2 ** 64, " ", (2 ** 63) * 2, " ", (0 - 2 ** 63) / -1, "\n");

@@ -45,8 +45,8 @@
         },
         "ucode": {
             "branch": "main",
-            "date": "2026-09-24",
-            "revision": "be5bbfcf9f5f261ab5389043f326c5306571c55f",
+            "date": "2026-09-26",
+            "revision": "8d34c53c07349139e3c36c2173c8b7d5e4ef5af6",
             "role": "the interpreter this book documents",
             "url": "https://github.com/ucode-lang/ucode"
         },
