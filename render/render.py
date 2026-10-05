@@ -24,9 +24,12 @@ Dependencies: markdown-it-py and pygments; weasyprint for the PDF.
 """
 
 import argparse
+import base64
 import html
+import json
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 from markdown_it import MarkdownIt
@@ -62,18 +65,166 @@ LEXERS = {
 #: Languages whose `//!` lines are authoring directives rather than comments.
 DIRECTIVE_LANGS = frozenset({"ucode", "c"})
 DIRECTIVE_LINE = re.compile(r"^[ \t]*//!")
+#: A leading `//! name` or `//! name: value` line (authoring directive).
+DIRECTIVE_KV = re.compile(r"^//!\s*([a-z-]+)\s*(?::\s*(.*))?$")
 
 
 def slugify(name):
     return re.sub(r"[^a-zA-Z0-9]+", "-", name).strip("-").lower()
 
 
-def strip_directives(code, info):
-    """Drop `//!` directive lines from a ucode or C block's rendered copy."""
+def split_directives(code, info):
+    """Split a ucode or C block into (directives, code-without-directives).
+
+    The directives are the leading `//!` lines (the same ones
+    tools/check-examples.py reads); the returned code has every `//!` line
+    dropped, which is what the reader sees and copies -- and what the Run
+    button runs.
+    """
     if info not in DIRECTIVE_LANGS:
-        return code
-    kept = [line for line in code.split("\n") if not DIRECTIVE_LINE.match(line)]
-    return "\n".join(kept).rstrip("\n")
+        return {}, code
+    lines = code.split("\n")
+    directives = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.strip():
+            i += 1
+            continue
+        m = DIRECTIVE_KV.match(line)
+        if not m:
+            break
+        directives[m.group(1)] = m.group(2) if m.group(2) is not None else "yes"
+        i += 1
+    stripped = "\n".join(l for l in lines if not DIRECTIVE_LINE.match(l)).rstrip("\n")
+    return directives, stripped
+
+
+# ---------------------------------------------------------------------------
+# web interpreter links
+#
+# Every runnable example gets a small "Run" button that opens it in the web
+# interpreter at try.ucode-lang.org. Plain ucode goes to the stateful REPL
+# (`/run/<code>` redirects to `/#code=<code>`, which executes the code and
+# leaves it in the input box for tweaking). Templates and multi-file examples
+# go to ucodepen (`/pen/#p=<token>`), which renders `.ut` templates against a
+# shared scope and can carry several files. Examples that need a module the
+# WASM build does not ship (ubus, uci, rtnl, ...) get no button: the service
+# cannot run them, and a dead link is worse than none.
+# ---------------------------------------------------------------------------
+
+REPL_BASE = "https://try.ucode-lang.org/run/"
+PEN_BASE = "https://try.ucode-lang.org/pen/#p="
+
+#: Modules the WASM build does not ship (the web-interpreter links its
+#: standard library as io, math, struct, fs, zlib, resolv, socket, digest, plus
+#: the core builtins). Examples that import any of these cannot run in the
+#: browser, so they get no Run button. Keep in sync with the web-interpreter's
+#: WEB_MODULES when that build changes.
+UNAVAILABLE_MODULES = frozenset({"ubus", "uci", "rtnl", "nl80211", "uloop",
+                                 "log", "serial", "ffi", "debug"})
+
+#: `import * as ns from "mod"` / `import { a } from "mod"` / `import def from "mod"`
+IMPORT_RE = re.compile(
+    r'''import\s+(?:\*\s*(?:as\s+\w+)?|\{[^}]*\}|\w+)\s+from\s+["']([\w./-]+)["']''')
+REQUIRE_RE = re.compile(r'''require\s*\(\s*["']([\w./-]+)["']\s*\)''')
+
+#: A console transcript line that creates a file: `$ cat > name`
+CONSOLE_CAT = re.compile(r"^\$ cat > (\S+)\s*$")
+CONSOLE_PROMPT = re.compile(r"^\$ ")
+
+
+def modules_used(code):
+    """The module names a block pulls in via import/require."""
+    mods = set()
+    for m in IMPORT_RE.finditer(code):
+        mods.add(m.group(1))
+    for m in REQUIRE_RE.finditer(code):
+        mods.add(m.group(1))
+    return mods
+
+
+def b64url(data):
+    return base64.b64encode(data).decode("ascii") \
+        .replace("+", "-").replace("/", "_").rstrip("=")
+
+
+def pen_token(name, files):
+    """A ucodepen share token: `j1` + base64url of the project JSON.
+
+    `files` is a list of (filename, content). The `j1` (uncompressed) form is
+    always decodable; the app's own `z1` deflate form is an optimisation only.
+    """
+    proj = {"v": 1, "name": name,
+            "files": [{"name": n, "content": c} for n, c in files]}
+    return "j1" + b64url(json.dumps(proj, separators=(",", ":")).encode("utf-8"))
+
+
+def repl_url(code):
+    return REPL_BASE + urllib.parse.quote(code, safe="")
+
+
+def pen_url(name, files):
+    return PEN_BASE + pen_token(name, files)
+
+
+def d_value_ucode(value):
+    """A `-D name=value` value as a ucode literal.
+
+    ucode parses the value as JSON (main.c parse_define_string) and falls back
+    to a plain string; JSON literals are valid ucode, so a value that parses is
+    emitted as-is and anything else is quoted.
+    """
+    try:
+        json.loads(value)
+        return value
+    except ValueError:
+        return json.dumps(value)
+
+
+def console_template(code):
+    """If a console transcript creates a template and runs it with `-T`, build
+    the ucodepen project for it: return (pen_name, files), else None.
+
+    The recognised shape is
+
+        $ cat > name.tpl
+        <template body>
+        $ ucode -T [-D k=v ...] name.tpl
+
+    The body becomes a `.ut` file (the pen renders `.ut` in template mode); any
+    `-D k=v` definitions become a `main.uc` script that sets the globals the
+    template reads. A body that refers to its own file name is rewritten to the
+    new `.ut` name so a self-`readfile()` keeps working.
+    """
+    lines = code.split("\n")
+    for i, line in enumerate(lines):
+        m = CONSOLE_CAT.match(line)
+        if not m:
+            continue
+        name = m.group(1)
+        body = []
+        j = i + 1
+        while j < len(lines) and not CONSOLE_PROMPT.match(lines[j]):
+            body.append(lines[j])
+            j += 1
+        runline = lines[j] if j < len(lines) else ""
+        if not re.search(r"(?:^|\s)-T", runline) or name not in runline:
+            continue
+        stem = name.rsplit(".", 1)[0]
+        pen_name = stem + ".ut"
+        body_text = "\n".join(body)
+        if pen_name != name:
+            body_text = body_text.replace(name, pen_name)
+        files = []
+        defines = re.findall(r"-D\s+([\w.-]+)=(\S+)", runline)
+        if defines:
+            script = "".join("%s = %s;\n" % (k, d_value_ucode(v))
+                             for k, v in defines)
+            files.append(("main.uc", script))
+        files.append((pen_name, body_text))
+        return stem, files
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -173,6 +324,7 @@ class BookRenderer(RendererHTML):
         super().__init__(*args, **kwargs)
         self.slug = slug
         self.headings = 0
+        self.source_lines = []   # set per section by render_markdown
 
     def renderToken(self, tokens, idx, options, env):
         token = tokens[idx]
@@ -190,7 +342,7 @@ class BookRenderer(RendererHTML):
         token = tokens[idx]
         info = (token.info or "").strip()
         info = info.split(" ", 1)[0] if info else ""
-        code = strip_directives(token.content, info)
+        directives, code = split_directives(token.content, info)
         lexer = LEXERS.get(info)
         body = ""
         if lexer:
@@ -202,19 +354,64 @@ class BookRenderer(RendererHTML):
         if not lexer:
             body = html.escape(code)
         label = html.escape(info) if info else ""
+        run = self.run_button(info, code, directives, token)
         return (
             '<div class="codeblock">\n'
             '<div class="codebar"><span class="codelang">%s</span>'
-            '<button type="button" class="copybtn" title="Copy to clipboard">Copy</button></div>\n'
+            '<span class="codeactions">%s'
+            '<button type="button" class="copybtn" title="Copy to clipboard">Copy</button></span></div>\n'
             '<pre><code class="language-%s">%s</code></pre>\n'
             '</div>\n'
-        ) % (label, html.escape(lexer or "plain"), body)
+        ) % (label, run, html.escape(lexer or "plain"), body)
+
+    # -- Run button --------------------------------------------------------
+
+    def run_button(self, info, code, directives, token):
+        """The "Run" link for a code block, or "" if it cannot run in the web
+        interpreter (wrong language, a skip directive, or a module the WASM
+        build does not ship)."""
+        if info not in ("ucode", "template", "console"):
+            return ""
+        if directives.get("skip") or self._check_skip(token) or not code.strip():
+            return ""
+        if info == "template":
+            return self._run_link(pen_url("template", [("main.ut", code)]))
+        if info == "console":
+            pen = console_template(code)
+            if pen is None:
+                return ""
+            return self._run_link(pen_url(pen[0], pen[1]))
+        # ucode
+        if "-T" in (directives.get("opts") or ""):
+            return self._run_link(pen_url("template", [("main.ut", code)]))
+        mods = modules_used(code)
+        if mods & UNAVAILABLE_MODULES:
+            return ""
+        if any(m.startswith(("./", "../")) for m in mods):
+            return ""          # multi-file: the other files are not in the block
+        return self._run_link(repl_url(code))
+
+    def _run_link(self, url):
+        return ('<a class="runbtn" href="%s" target="_blank" rel="noopener" '
+                'title="Open in the ucode web interpreter">Run</a>'
+                % html.escape(url, quote=True))
+
+    def _check_skip(self, token):
+        """True if the line before this fence is a `<!-- check: skip -->`."""
+        lines = self.source_lines
+        if not lines or not token.map:
+            return False
+        prev = token.map[0] - 1
+        if 0 <= prev < len(lines):
+            return bool(re.match(r"^\s*<!--\s*check:\s*skip", lines[prev]))
+        return False
 
 
 def render_markdown(md, renderer, source, slug):
     """Markdown source to HTML body, with heading anchors under `slug`."""
     renderer.slug = slug
     renderer.headings = 0
+    renderer.source_lines = source.split("\n")
     tokens = sanitise_tokens(md.parse(source, {}))
     return renderer.render(tokens, md.options, {})
 

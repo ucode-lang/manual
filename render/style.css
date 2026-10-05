@@ -90,6 +90,23 @@ code {
 .copybtn:hover { color: var(--ink); border-color: var(--muted); }
 .copybtn.done { color: var(--ok); border-color: var(--ok); }
 
+/* the Run/Copy buttons share the right end of the code bar */
+.codeactions { display: flex; gap: 0.4rem; }
+
+.runbtn {
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.runbtn:hover { color: #fff; background: var(--accent); border-color: var(--accent); text-decoration: none; }
+
 .codeblock pre {
   margin: 0;
   padding: 0.75rem 1rem;

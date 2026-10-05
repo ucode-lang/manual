@@ -109,7 +109,7 @@ your own C program. Part V is about where ucode lives in the wild.
     scans, the capability/flag enumerations, how this module drove the new Wi-Fi stack.
 36. **[uloop: the event loop](chapters/36-lib-uloop.md)** · Timers, intervals, I/O
     watchers, signals, processes, running and stopping, and writing a daemon in ucode.
-37. **[ubus](chapters/37-ubus.md)** · Connections, calls and status codes, objects and
+37. **[ubus](chapters/37-lib-ubus.md)** · Connections, calls and status codes, objects and
     procedures, subscribe/notify, and publishing a service from ucode.
 38. **[uci](chapters/38-lib-uci.md)** · Cursors, sections and options, iteration,
     changes and commits, arrays inside UCI, the delta against `uci show`.
