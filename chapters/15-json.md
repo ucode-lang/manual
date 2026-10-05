@@ -4,7 +4,7 @@ ucode has one JSON entry point in each direction: `json()` to parse, and `sprint
 with the `%J` conversion to serialise. There is no `json` module — `require("json")`
 fails with `No module named 'json' could be found`, and `import json from "json"` fails
 the same way, because `json` is an ordinary core function registered alongside `print()`
-and `sprintf()` (`lib.c:6204`). That placement is deliberate: serialisation is common
+and `sprintf()` (`lib.c:6276`). That placement is deliberate: serialisation is common
 enough that no `require` should stand in its way.
 
 ## Parsing
@@ -147,7 +147,7 @@ code=2 path=/etc/config/firewall
 
 Because `json()` accepts any value with a `read()` method, a file handle or socket can be
 fed to it directly and the parser pulls as it needs, stopping at the end of the first
-complete document (`lib.c:3631-3690`). If the object has no `read()` you get a type
+complete document (`lib.c:3699-3789`). If the object has no `read()` you get a type
 exception — `Input object does not implement read() method` — and if `read()` itself
 raises, that exception propagates out of `json()` unchanged. One consequence worth
 remembering: a stream that ends in the middle of a document is an error, not a partial
@@ -235,7 +235,7 @@ print(src.list[1].n, " ", copy.list[1].n, "\n");
 
 It is worth knowing what such a round trip changes. Integers stay integers and doubles
 stay doubles across the wire, but a string containing an embedded NUL byte does survive
-parsing (length-preserving `ucv_string_new_length`, `types.c:1705`) while a *key*
+parsing (length-preserving `ucv_string_new_length`, `types.c:1708`) while a *key*
 containing one was truncated when it was stored, so key truncation is permanent. `NaN`
 returns as the string `"NaN"`. Prototypes, resources and the identity of nested objects
 are all lost, and any function in the tree comes back as an ordinary string.

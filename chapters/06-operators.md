@@ -35,8 +35,8 @@ print(5 / 0, " ", -5.0 / 0, " ", 0.0 / 0, " ", 5 % 0, " ", NaN != NaN, "\n");
 Infinity -Infinity NaN NaN true
 ```
 
-The double path (`vm.c:1913-1915`) is the hardware division itself, so `-5.0 / 0` is
-negative infinity and `0.0 / 0` is `NaN`. The integer path (`vm.c:2008-2014`) has no
+The double path (`vm.c:1947-1949`) is the hardware division itself, so `-5.0 / 0` is
+negative infinity and `0.0 / 0` is `NaN`. The integer path (`vm.c:2042-2048`) has no
 hardware answer to lean on and reproduces the same result itself: signed infinity with
 the sign of the numerator, `NaN` for `0 / 0`. The last two columns show where this
 leaves you: `5 % 0` goes through `fmod()` and really is `NaN`, and `NaN != NaN` is

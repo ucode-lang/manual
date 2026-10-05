@@ -303,7 +303,7 @@ object function
 
 `require()` loads ucode scripts, not built-in C modules; `require("json")` fails because
 `json` is a core function. The globals `modules`, `REQUIRE_SEARCH_PATH` and `global` are
-provided by the interpreter (`vm.c:145-151`).
+provided by the interpreter (`vm.c:145-154`).
 
 ## Errors
 

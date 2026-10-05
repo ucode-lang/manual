@@ -44,9 +44,9 @@
             "url": "https://github.com/openwrt/rpcd"
         },
         "ucode": {
-            "branch": "main",
-            "date": "2026-09-26",
-            "revision": "8d34c53c07349139e3c36c2173c8b7d5e4ef5af6",
+            "branch": "master",
+            "date": "2026-10-03",
+            "revision": "c05d2187547b309f64c5429739b2dfdc891c5d0c",
             "role": "the interpreter this book documents",
             "url": "https://github.com/ucode-lang/ucode"
         },

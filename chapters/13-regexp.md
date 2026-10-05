@@ -45,9 +45,9 @@ printf("%J %J\n", match("foo/bar", regexp("foo/(.+)")), match("2/3", /\/(.+)\//)
 
 The two forms are not interchangeable in cost. A literal is a compile-time constant: the
 compiler emits the compiled pattern into the script's constant pool (`compiler.c:76`,
-`uc_compiler_emit_regexp()` at `compiler.c:673`), so it is built once when the script is
+`uc_compiler_emit_regexp()` at `compiler.c:676`), so it is built once when the script is
 loaded and each evaluation merely references it. `regexp()` is an ordinary function call —
-it runs `regcomp()` every time control passes over it (`types.c:1482`).
+it runs `regcomp()` every time control passes over it (`types.c:1485`).
 
 The difference is invisible for a single match but expensive in a loop. Matching a fixed string 300,000
 times on the development host took 0.51 s with a literal and 0.62 s with `regexp()` in the

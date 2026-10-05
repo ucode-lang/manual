@@ -1,10 +1,11 @@
 # The wider ecosystem
 
-Source files referenced in this chapter: `README.md`, `CMakeLists.txt`, `debian/control`,
+Source files referenced in this chapter: `README.md`, `debian/control`,
 `debian/rules`, `openwrt/ucode/Makefile`, `.github/workflows/`, `udbg.c`, `debug_highlight.c`,
 `debug_highlight.h`, `debug_lineedit.c`, `docs/debugger.md`. The embedder quoted in the second section,
-`ucode.c`, is read out of `openwrt/netifd`, branch `master`; the other files named here belong to the
-ucode repository.
+`ucode.c`, is read out of `openwrt/netifd`, branch `master`. The build file quoted beside it,
+`CMakeLists.txt`, is read out of `openwrt/rpcd`, branch `master`. The other files named here belong
+to the ucode repository.
 
 The chapters before this one describe ucode as something you program against or embed. This one
 describes the surroundings: which programs take the interpreter in, how the source tree becomes
