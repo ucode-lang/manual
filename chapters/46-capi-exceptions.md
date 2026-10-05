@@ -188,15 +188,18 @@ struct {
 — an array — that describes the frames. `exception_type_strings[type]` gives the same wording the reports
 use, and `uc_system_signal_names` is the matching table for signal numbers.
 
-There is no function that clears this record. `uc_vm_clear_exception()` exists but is static inside `vm.c`,
-so a host writes the type field itself:
+There is no function that clears this record: `uc_vm_clear_exception()` exists but is static inside
+`vm.c`, and it is what both entry points, `uc_vm_execute()` and `uc_vm_call()`, run on entry (see
+*What a run leaves behind*), so a host that wants the record of a failed run reads it before the next
+run starts. A host that wants to mark a read record as consumed without running anything writes the
+type field itself:
 
 ```c
-vm.exception.type = EXCEPTION_NONE;      /* restores re-runnability */
+vm.exception.type = EXCEPTION_NONE;
 ```
 
-which is enough for the next run to start (see *What a run leaves behind*), and which does not release
-the `message` or the `stacktrace`; those are freed only by the next raise or by `uc_vm_free`.
+The assignment does not release the `message` or the `stacktrace`; the next entry point's clear does,
+as does the next raise or `uc_vm_free`.
 
 ### The object for a script
 
@@ -940,8 +943,8 @@ things to take from the moment are the counts, the record, the operand stack, an
 | Stop a run that has gone on too long | `uc_vm_break_request`, with `uc_vm_break_notifyfd` in the poll set |
 | React to a signal with script code | `handlers_ensure` or the config flag, then `signal()` in the script |
 | React to a signal with host code | `uc_vm_signal_notifyfd`, and let the loop call `uc_vm_signal_dispatch` |
-| Run two programs in sequence on one VM | clear the record between them, and drain the stack after any break |
+| Run two programs in sequence on one VM | drain the stack after any break; the record clears itself on entry |
 
 The two rows at the bottom are not documented in any header, and they are the two that cost the most
-time to find by other means. Which entry point should own resetting the record is a question the API
-has not settled; today the answer is the assignment above.
+time to find by other means. The record half of the last row takes care of itself now that both entry
+points clear it on entry; the break residue is what still needs the host's hand.

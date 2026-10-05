@@ -256,11 +256,11 @@ exit call    STATUS_EXIT  value=3
 ### What a run leaves behind
 
 The exception record is the one piece of execution state that outlives a run. If a program dies on an
-uncaught exception, `vm->exception` keeps its type, message and stack trace, and because
-`uc_vm_execute_chunk()` consults that field after every instruction, the *next* program run against the
-same VM trips on the stale record, reports the earlier failure and does not execute. `uc_vm_call()` and
-`uc_vm_invoke()` clear the record when they are entered, which is why a host that drives the VM through
-functions never notices, and `uc_vm_execute()` does not clear it.
+uncaught exception, `vm->exception` keeps its type, message and stack trace for a host to inspect, and
+both entry points into the interpreter, `uc_vm_execute()` and `uc_vm_call()` (`uc_vm_invoke()` goes
+through the latter), clear the record when they are entered, so a failed run does not poison the next
+one: the VM is always runnable again, and a host that wants the record reads it before the next entry
+point clears it.
 
 ```c
 	run(&vm, "exit call", "exit(3);\n");
@@ -269,21 +269,21 @@ functions never notices, and `uc_vm_execute()` does not clear it.
 
 ```text
 exit call    STATUS_EXIT  value=3
-after exit   STATUS_EXIT  value=0
+after exit   STATUS_OK    value=text
 ```
 
-Clearing the type field is enough to make the VM usable again — but the message and stack trace stay
-allocated, so a long-lived VM that runs many failing programs accumulates one retained record per failure
-until the VM is released. There is no public reset for the exception record: the internal
-`uc_vm_clear_exception()` is static and not exported, so the workaround reaches into the struct:
+The clear on entry also releases the record's message and stack trace, so a long-lived VM that runs many
+failing programs retains at most the record of the last failure. There is no public reset for the record:
+the internal `uc_vm_clear_exception()` is static and not exported, and a host that wants to mark a read
+record as consumed without running anything writes the type field itself:
 
 ```c
-vm.exception.type = EXCEPTION_NONE;   /* makes the VM runnable again */
+vm.exception.type = EXCEPTION_NONE;
 ```
 
-The need for that line is a gap in the API rather than intended behaviour. A related detail: the exit code a
-`STATUS_EXIT` reports is read from `vm->arg`, which is the last payload the interpreter stored there, so a
-run that never ran reports the *previous* exit code.
+The assignment alone does not release the message and stack trace; the next entry point's clear does. A
+related detail: the exit code a `STATUS_EXIT` reports is read from `vm->arg`, which is the last payload
+the interpreter stored there.
 
 ## Calling a function of the script
 
