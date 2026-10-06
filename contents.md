@@ -100,8 +100,8 @@ your own C program. Part V is about where ucode lives in the wild.
 32. **[socket](chapters/32-lib-socket.md)** · Creating sockets, the address table forms,
     the method set, datagrams and streams, timeouts and non-blocking operation,
     `recvfrom`/`accept` return shapes, the constant tables.
-33. **[resolv and network addresses](chapters/33-lib-resolv.md)** · Resolver calls, the
-    address/CIDR value model, `iptoarr`/`arrtoip`, matching and containment.
+33. **[resolv and netaddr](chapters/33-lib-resolv-netaddr.md)** · Resolver calls, and the
+    `netaddr` address/CIDR value model — constructing, validating, matching and containment.
 34. **[rtnl: routing and interfaces via netlink](chapters/34-lib-rtnl.md)** · The
     object-schema model, links, addresses, neighbours, routes, rules, traffic control,
     and the mutating `set` calls.

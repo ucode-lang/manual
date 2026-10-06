@@ -7,6 +7,8 @@ and — depending on how the interpreter was started — a script path and some 
 in the language lives in modules and has to be asked for (chapter 17). This chapter is the inventory of
 what does not, and of the command-line machinery that feeds it.
 
+The full reference for the core builtins is generated from the source and published at ucode-lang.org: *[the core functions reference](https://ucode-lang.org/module-core.html)*.
+
 ## The predefined names
 
 | Name | Kind | Value |
@@ -188,6 +190,10 @@ null bool int double string array object regexp function resource
 | `regexp(flags)`, `match`, `replace`, `wildcard` | patterns |
 | `iptoarr`, `arrtoip` | dotted-quad strings to four-element byte arrays and back |
 | `sourcepath()` | the path of the currently running source file |
+
+Those two are the only address helpers in the core; for validating, parsing, or doing CIDR
+arithmetic on addresses — IPv4, IPv6 and MAC alike — the `netaddr` module (chapter 33) is the
+full tool.
 
 **Containers** — chapter 22
 
