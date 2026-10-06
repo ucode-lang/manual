@@ -7,6 +7,8 @@ common case, and a stateful buffer object for sequential parsing. The module is 
 the C `struct`, and its format strings follow the same conventions. There is no
 `sizeof` equivalent: sizes come from packing a value and measuring the result.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the struct module](https://ucode-lang.org/module-struct.html)*.
+
 ```ucode
 import * as st from "struct";
 ```

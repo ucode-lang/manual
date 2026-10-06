@@ -6,6 +6,8 @@ hexadecimal conversion functions that sit in the core rather than in any module.
 work on strings holding arbitrary bytes; none of them has an encoding layer, and none of
 them inspects the bytes it is given.
 
+The full references are generated from the module sources and published at ucode-lang.org: *[the digest module](https://ucode-lang.org/module-digest.html)* and *[the zlib module](https://ucode-lang.org/module-zlib.html)*.
+
 ## Hashing with digest
 
 The `digest` module provides eight algorithms, each in two forms: one that hashes a string

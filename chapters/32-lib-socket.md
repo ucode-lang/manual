@@ -7,6 +7,8 @@ vocabulary — `create`, `bind`, `listen`, `accept`, `send`, `recv`, `getopt`, `
 `poll` — with addresses converted into ucode objects and errors converted into `null`
 values with a message behind them.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the socket module](https://ucode-lang.org/module-socket.html)*.
+
 ```ucode
 import * as socket from "socket";
 ```

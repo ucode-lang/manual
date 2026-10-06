@@ -5,6 +5,8 @@ control lines, and the read-behaviour knobs that decide when a `read()` returns.
 layer over `termios` and a handful of `ioctl`s, and that shape shows in its one unusual design
 decision — the module has no function for opening a port.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the serial module](https://ucode-lang.org/module-serial.html)*.
+
 ```ucode
 import * as serial from "serial";
 ```

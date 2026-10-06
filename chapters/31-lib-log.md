@@ -6,6 +6,8 @@ which can send to several destinations at once, and the classic C `openlog()` / 
 `closelog()` trio. Both are in one module, and the module's exported names make clear which
 is which.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the log module](https://ucode-lang.org/module-log.html)*.
+
 ```ucode
 import * as log from "log";
 ```

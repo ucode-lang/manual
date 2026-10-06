@@ -1,5 +1,7 @@
 # fs
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the filesystem module](https://ucode-lang.org/module-fs.html)*.
+
 The `fs` module is the filesystem: paths, metadata, whole-file reads, handles,
 directories, and the small set of process-spawning helpers. It is a compiled module, so a
 program has to name it before using it, and its functions are reachable through the

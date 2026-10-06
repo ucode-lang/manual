@@ -8,6 +8,8 @@ the interaction between a script and the debugger. A script that waits on a sock
 to a multicast group, or serves a `ubus` object has to run the loop, because nothing else will
 dispatch its callbacks.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the uloop module](https://ucode-lang.org/module-uloop.html)*.
+
 ```ucode
 import * as uloop from "uloop";
 ```

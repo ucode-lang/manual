@@ -7,6 +7,8 @@ the results, but the matching engine itself belongs to glibc, musl or whichever 
 build targets. The practical consequence is that the feature set is POSIX, not Perl — and
 that it can vary between the machine you develop on and the router your script ships to.
 
+The full reference for the core builtins is generated from the source and published at ucode-lang.org: *[the core functions reference](https://ucode-lang.org/module-core.html)*.
+
 ## Compiling a pattern
 
 A pattern is compiled into a regexp value, either by calling `regexp()` or by writing a

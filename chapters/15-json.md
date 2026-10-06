@@ -7,6 +7,8 @@ the same way, because `json` is an ordinary core function registered alongside `
 and `sprintf()` (`lib.c:6276`). That placement is deliberate: serialisation is common
 enough that no `require` should stand in its way.
 
+The full reference for the core builtins is generated from the source and published at ucode-lang.org: *[the core functions reference](https://ucode-lang.org/module-core.html)*.
+
 ## Parsing
 
 `json(text)` takes exactly one argument and no options:

@@ -7,6 +7,8 @@ an ubus connection is registered with `uloop` the moment it is opened, so every 
 notification and event is delivered while `uloop.run()` runs. That coupling is the first thing to
 understand: an ubus program is an event-loop program.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the ubus module](https://ucode-lang.org/module-ubus.html)*.
+
 ```ucode
 import * as ubus from "ubus";
 ```

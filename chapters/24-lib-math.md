@@ -6,6 +6,8 @@ a handful of sign and comparison helpers. It adds no types and it never raises. 
 conventions are worth noting at the outset: the argument order of `clamp()`, and the fact
 that a name the module does not export reads back as `null` rather than raising.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the math module](https://ucode-lang.org/module-math.html)*.
+
 ```ucode
 import * as math from "math";
 ```

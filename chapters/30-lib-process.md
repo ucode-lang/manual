@@ -5,6 +5,8 @@ a router does constantly. ucode offers `system()` for one-line command execution
 `fs.popen()` for feeding or capturing a child's I/O, `signal()` for installing handlers,
 and the `uloop` module's process watcher for full child lifecycle management.
 
+The references are generated from the module sources and published at ucode-lang.org: *[the core functions](https://ucode-lang.org/module-core.html)* for `system()` and `signal()`, *[the filesystem module](https://ucode-lang.org/module-fs.html)* for `popen()`, and *[the uloop module](https://ucode-lang.org/module-uloop.html)* for the process watcher.
+
 ## Running a command
 
 `system()` passes its argument to `/bin/sh` and returns the command's exit status.

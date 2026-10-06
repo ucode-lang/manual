@@ -5,6 +5,8 @@ addresses, routes, neighbours, rules and the rest of the routing state, and it s
 the kernel's multicast notifications when that state changes. It is the interface a user-space
 network manager uses instead of shelling out to `ip`.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the rtnl module](https://ucode-lang.org/module-rtnl.html)*.
+
 ```ucode
 import * as rtnl from "rtnl";
 ```

@@ -5,6 +5,8 @@ the two formatting functions `printf()` and `sprintf()`. Everything operates on 
 characters — there is no encoding layer anywhere in this part of the system, and that fact accounts for most
 of the behaviour described below.
 
+The full reference for the core builtins is generated from the source and published at ucode-lang.org: *[the core functions reference](https://ucode-lang.org/module-core.html)*.
+
 ## Formatting
 
 `sprintf(format, ...)` returns a string; `printf(...)` writes it to standard output and

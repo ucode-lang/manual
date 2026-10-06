@@ -6,6 +6,8 @@ It exists so that a script on a device can reach a vendor library, an unusual sy
 wrapper, or a function no ucode module exposes, without a C toolchain and without a
 compiled extension.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the ffi module](https://ucode-lang.org/module-ffi.html)*.
+
 ```ucode
 import * as ffi from "ffi";
 ```

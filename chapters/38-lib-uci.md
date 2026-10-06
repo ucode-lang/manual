@@ -4,6 +4,8 @@
 the firewall and everything else, plus the staged-change model that lets a program modify them
 without rewriting them until it decides the result is good. The `uci` module binds it.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the uci module](https://ucode-lang.org/module-uci.html)*.
+
 ```ucode
 import * as uci from "uci";
 ```

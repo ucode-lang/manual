@@ -21,6 +21,8 @@ The toolkit is small enough to hold in the head: `map`, `filter`, `sort`, `rever
 `rindex`, `length`, `min`, `max`, `split`, `delete`. There is no `reduce` and no `concat`; a loop
 or a spread covers both, and the recipes at the end of the chapter show the idioms.
 
+The full reference for the core builtins is generated from the source and published at ucode-lang.org: *[the core functions reference](https://ucode-lang.org/module-core.html)*.
+
 Two things about this family are worth learning before using it. The first is that a container
 function given the wrong kind of value — `map()` on an object, `join()` on an object, `push()` on an
 object — returns `null` rather than raising. The second is that some of them modify the container

@@ -4,6 +4,8 @@ Source files referenced in this chapter: `lib/debug.c`, `lib/debug_remote.c`,
 `lib/debug_proto.c`, `lib/debug_proto.h`, `udbg.c`, `debug_highlight.c`,
 `debug_lineedit.c`, `main.c`, `docs/debugger.md`.
 
+The `debug` module's own functions are documented in the generated reference at ucode-lang.org: *[the debug module](https://ucode-lang.org/module-debug.html)*.
+
 The debugger is a source-level one: breakpoints by file, line and instruction offset, stepping, a stack
 with source context, expression evaluation in the suspended frame, and a disassembly of what is running. It
 is split into two programs. The debug core lives in the interpreter, in the `debug` module built from

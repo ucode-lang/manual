@@ -4,6 +4,8 @@
 `ioctl`, terminal attributes, and pseudo-terminals. `fs` (chapter 25) sits on top of the
 same primitives with buffered, whole-file helpers, and the two are not interchangeable.
 
+The full reference — every function, constant and resource method — is generated from the module source and published at ucode-lang.org: *[the io module](https://ucode-lang.org/module-io.html)*.
+
 ```ucode
 import * as io from "io";
 

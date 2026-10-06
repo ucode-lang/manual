@@ -7,6 +7,8 @@ the representation of a broken-down moment is a plain object. The convenience of
 with time in ucode is therefore exactly the convenience of working with objects and
 `sprintf()`.
 
+The full reference for the core builtins is generated from the source and published at ucode-lang.org: *[the core functions reference](https://ucode-lang.org/module-core.html)*.
+
 ## Reading the clock
 
 `time()` returns seconds since the epoch:
