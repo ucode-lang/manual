@@ -122,7 +122,7 @@ PEN_BASE = "https://try.ucode-lang.org/pen/#p="
 #: browser, so they get no Run button. Keep in sync with the web-interpreter's
 #: WEB_MODULES when that build changes.
 UNAVAILABLE_MODULES = frozenset({"ubus", "uci", "rtnl", "nl80211", "uloop",
-                                 "log", "serial", "ffi", "debug", "netaddr"})
+                                 "log", "serial", "ffi", "debug"})
 
 #: `import * as ns from "mod"` / `import { a } from "mod"` / `import def from "mod"`
 IMPORT_RE = re.compile(
