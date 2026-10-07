@@ -5,7 +5,9 @@ The sources of *A comprehensive ucode programming manual* — a book about
 scripting language for Linux systems.
 
 The rendered book is published at
-**https://ucode-lang.github.io/manual** on every push to `main`.
+**https://ucode-lang.github.io/manual** on every push to `main`: the book as a
+single self-contained page, together with a typeset PDF edition at
+`ucode-manual.pdf`.
 
 ## Layout
 

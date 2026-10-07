@@ -1,8 +1,12 @@
 # ucode
 
-### An ECMAScript-language interpreter for Linux systems
+### A small ECMAScript-like scripting language for Linux systems
 
 *A comprehensive ucode programming manual*
+
+**Download.** A PDF edition of this manual — the same text, typeset for print
+and offline reading — is available for download
+[here](ucode-manual.pdf).
 
 ---
 
