@@ -1,4 +1,5 @@
 # Authoring & review artifacts (local only, not part of the published book)
+/AGENTS.md
 /research/
 /review/
 /tools/
