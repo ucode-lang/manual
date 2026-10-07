@@ -511,6 +511,9 @@ def build(out_dir, with_pdf):
             "<script>\n" + COPY_SCRIPT + "\n</script>\n</body>\n</html>\n")
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    # Keep GitHub Pages' Jekyll build out of the way should the site ever be
+    # published from a branch instead of through the Actions artifact.
+    (out_dir / ".nojekyll").write_text("")
     target = out_dir / "index.html"
     target.write_text(page, encoding="utf-8")
     print("wrote %s (%d sections, %d KiB)" % (target, len(sections), target.stat().st_size // 1024))
