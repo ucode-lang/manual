@@ -4,9 +4,11 @@
 
 *A comprehensive ucode programming manual*
 
+<!-- no pdf -->
 **Download.** A PDF edition of this manual — the same text, typeset for print
 and offline reading — is available for download
 [here](ucode-manual.pdf).
+<!-- /no pdf -->
 
 ---
 

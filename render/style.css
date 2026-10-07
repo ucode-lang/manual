@@ -162,4 +162,17 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
   h1, h2, h3, h4 { break-after: avoid; }
   .codeblock, table, blockquote, pre { break-inside: avoid; }
   a { color: inherit; }
+
+  /* The screen build scrolls wide code horizontally; paper cannot. Let long
+     lines wrap instead of being cut at the page edge, with a hanging indent
+     so a continuation reads as one. */
+  .codeblock pre, .codeblock pre code {
+    overflow: visible;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .codeblock pre code {
+    padding-left: 2.5ch;
+    text-indent: -2.5ch;
+  }
 }

@@ -425,6 +425,28 @@ def rewrite_links(body, anchors):
     return re.sub(r'href="([^"]+)"', swap, body)
 
 
+#: Paragraphs wrapped in these comments appear on screen and in the HTML build
+#: but are dropped from the PDF edition -- the front matter's pointer at the
+#: downloadable PDF itself is the one case: the PDF would be advertising
+#: itself.
+NO_PDF_OPEN = "<!-- no pdf -->"
+NO_PDF_CLOSE = "<!-- /no pdf -->"
+
+
+def strip_no_pdf(text):
+    """Remove `<!-- no pdf -->...<!-- /no pdf -->` spans, for the PDF build.
+
+    Applied to the Markdown source before parsing: the HTML build drops the
+    guard comments themselves (they are comments, not content), so by the time
+    the page is assembled there is nothing left for a page-level pass to
+    match. The guard marks the span in the source, and the source is where it
+    is honoured.
+    """
+    return re.sub(
+        r"%s.*?%s\n?" % (re.escape(NO_PDF_OPEN), re.escape(NO_PDF_CLOSE)),
+        "", text, flags=re.S)
+
+
 def pygments_css():
     return HtmlFormatter(style="friendly").get_style_defs(".codeblock")
 
@@ -492,14 +514,23 @@ def build(out_dir, with_pdf):
         anchors[rel] = "#" + anchor
         anchors[rel.split("/", 1)[1]] = "#" + anchor
 
+    # The PDF edition drops the spans a `<!-- no pdf -->` guard marks out --
+    # applied to the sources, so the guarded content never enters its parse.
+    sources = {"contents.md": CONTENTS.read_text(encoding="utf-8")}
+    for rel, _ in files:
+        sources[rel] = (ROOT / rel).read_text(encoding="utf-8")
+    pdf_sources = {name: strip_no_pdf(text) for name, text in sources.items()}
+
+    def render_section(rel, anchor, text):
+        body = rewrite_links(render_markdown(md, renderer, text, anchor[3:]), anchors)
+        kind = "chapter" if rel.startswith("chapters/") else "appendix"
+        return '<section class="%s" id="%s">\n%s\n</section>' % (kind, anchor, body)
+
     sections = ['<section class="frontmatter" id="contents">\n%s\n</section>'
-                % rewrite_links(render_markdown(md, renderer, CONTENTS.read_text(encoding="utf-8"),
+                % rewrite_links(render_markdown(md, renderer, sources["contents.md"],
                                                 "contents"), anchors)]
     for rel, anchor in files:
-        kind = "chapter" if rel.startswith("chapters/") else "appendix"
-        source = (ROOT / rel).read_text(encoding="utf-8")
-        body = rewrite_links(render_markdown(md, renderer, source, anchor[3:]), anchors)
-        sections.append('<section class="%s" id="%s">\n%s\n</section>' % (kind, anchor, body))
+        sections.append(render_section(rel, anchor, sources[rel]))
 
     css = (HERE / "style.css").read_text(encoding="utf-8") + "\n" + pygments_css()
     page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n"
@@ -519,12 +550,23 @@ def build(out_dir, with_pdf):
     print("wrote %s (%d sections, %d KiB)" % (target, len(sections), target.stat().st_size // 1024))
 
     if with_pdf:
-        write_pdf(page, out_dir / "ucode-manual.pdf")
+        pdf_sections = ['<section class="frontmatter" id="contents">\n%s\n</section>'
+                        % rewrite_links(render_markdown(md, renderer, pdf_sources["contents.md"],
+                                                        "contents"), anchors)]
+        for rel, anchor in files:
+            pdf_sections.append(render_section(rel, anchor, pdf_sources[rel]))
+        pdf_page = ("<!doctype html>\n<html lang=\"en\">\n<head>\n"
+                    "<meta charset=\"utf-8\">\n"
+                    "<title>ucode: a comprehensive ucode programming manual</title>\n"
+                    "<style>\n" + css + "\n</style>\n"
+                    "</head>\n<body>\n<main>\n" + "\n".join(pdf_sections) + "\n</main>\n"
+                    "</body>\n</html>\n")
+        write_pdf(pdf_page, out_dir / "ucode-manual.pdf")
 
 
 def write_pdf(page_html, target):
     from weasyprint import HTML          # imported late: heavy, and optional
-    HTML(string=page_html, base_url=str(target.parent)).write_pdf(str(target))
+    HTML(string=strip_no_pdf(page_html), base_url=str(target.parent)).write_pdf(str(target))
     print("wrote %s (%d KiB)" % (target, target.stat().st_size // 1024))
 
 
