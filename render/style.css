@@ -164,13 +164,13 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
   a { color: inherit; }
 
   /* The screen build scrolls wide code horizontally; paper cannot. Let long
-     lines wrap instead of being cut at the page edge. No hanging indent:
-     WeasyPrint applies text-indent to the first line only in theory but
-     renders it inverted under pre-wrap, pushing the line start right and
-     leaving continuations flush -- worse than no indent at all. */
+     lines wrap instead of being cut at the page edge. overflow-wrap keeps
+     whole tokens together where a break point exists and falls back to a
+     hard break inside a token only when a line has none. */
   .codeblock pre, .codeblock pre code {
     overflow: visible;
     white-space: pre-wrap;
-    word-break: break-all;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 }
