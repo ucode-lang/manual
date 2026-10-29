@@ -15,7 +15,8 @@ void          uc_program_write(uc_program_t *program, FILE *fp, bool debug);
 uc_program_t *uc_program_load(uc_source_t *source, char **errp);
 
 #define UC_PRECOMPILED_BYTECODE_MAGIC 0x1b756362
-#define UCODE_BYTECODE_VERSION        0x02
+#define UCODE_BYTECODE_VERSION_MIN    0x02
+#define UCODE_BYTECODE_VERSION        0x03
 ```
 
 ## Getting a program, either way
@@ -208,6 +209,9 @@ loading text through uc_program_load: Invalid file magic
  and through uc_compile: status=0 value=hello, world
 ```
 
+The files above carry version 0x02 because the script uses no instruction newer than that. A source
+using `typeof`, `throw` or a destructuring rest element makes `uc_program_write` record 0x03.
+
 ## What is in the file
 
 Every multi-byte number is big-endian, and every variable-length item is a length followed by the bytes, so
@@ -360,25 +364,24 @@ int main(void)
 ```
 ```text
 the source is where it was
-Type error: left-hand side is not a function
+Type error: `x` is not a function, got 1 instead
 In /tmp/ucode-ch47-lost.uc, line 2, byte 3:
 
  `x();`
-    ^-- Near here
+  ~~^~
 
 
 status=4
 the same file after the source is renamed away
-Unable to open source file /tmp/ucode-ch47-lost.uc: No such file or directory
-Type error: left-hand side is not a function
+Type error: left-hand side is not a function, got 1 instead
 In /tmp/ucode-ch47-lost.uc, line 2, byte 3:
 
 
 status=4
 ```
 
-The second run is what a device looks like when the bytecode was deployed without its sources. Loading the
-file prints a complaint; the position is still reported because it is in the file, and only the quoted
+The second run is what a device looks like when the bytecode was deployed without its sources. Loading
+the file does not complain; the position is still reported because it is in the file, and only the quoted
 line and its marker are missing. Three ways out, in order of how much they cost: keep the sources next to
 the deployed programs; compile from a buffer so the text is embedded, at the cost of having to read the
 text in yourself; or ship the bare file and accept that positions are numbers.
@@ -401,7 +404,7 @@ Runtime error: No module named 'm' could be found
 In app.uc, line 1, byte 19:
 
  `let m = import("m");`
-  Near here --------^
+  ~~~~~~~~~~~~~~~~~~^~
 ```
 
 Both halves of the import then work the ordinary way. Resolution happens at compile time as ever, so the
@@ -437,17 +440,15 @@ $ ucode -L 'mods/*.uc' -e 'for (let p in REQUIRE_SEARCH_PATH) print(p, "  |  ");
 mods/*.uc  |  /usr/local/lib/ucode/*.so  |  /usr/local/share/ucode/*.uc  |  ./*.so  |  ./*.uc
 ```
 
-The one diagnostic oddity of running a precompiled program is that its error reports quote the shebang, since
-the position in the file is a byte offset into a file whose first line is the interpreter line and nothing
-else:
+A precompiled program reports positions as byte offsets into the bytecode file. Without debug information
+the file carries no source text, so the report stops after the position and cannot quote a line:
 
 ```console
 $ ucode app.uc
 Runtime error: No module named 'util' could be found
-In app.uc, line 1, byte 1:
+In app.uc, line 2, byte 22:
 
- `#!/usr/bin/env ucode`
-  Near here --------^
+
 ```
 
 A precompiled module found by the default search path needs no `-L` at all — the installed list ends in
@@ -487,17 +488,20 @@ precompiled module can produce it about a source the application never had:
 
 ## The version and the magic
 
-`UCODE_BYTECODE_VERSION` is a plain integer in the public header, currently 0x02, and it is the only thing
-about the file's shape that is checked besides the magic. The version byte is the top byte of the flags word,
+`UCODE_BYTECODE_VERSION` is a plain integer in the public header, currently 0x03; `UCODE_BYTECODE_VERSION_MIN`
+is 0x02, the oldest version this release accepts. A program that uses no instruction newer than 0x02 is
+written with the minimum, so a VM predating `I_STCALL` can still load it; a program that uses `typeof`,
+`throw` or a destructuring rest element records 0x03. The version byte is the top byte of the flags word,
 which is why the message about a mismatch speaks in two-digit hex:
 
 ```console
-Bytecode version mismatch, got 0x7f, expected 0x02
+Bytecode version mismatch, got 0x7f, expected 0x02 to 0x03
 ```
 
 (That particular pair came from hand-poking a byte in a file's flags word; a real mismatch is between two
 builds of ucode, and there is no compatibility promise between versions, which in practice means a
-device's bytecode is rebuilt whenever its interpreter is.)
+device's bytecode is rebuilt whenever its interpreter is. The two versions in the message are the range
+this library accepts, not a single target version.)
 
 There is no other validation. The absence of a checksum and a signature is worth stating plainly, because a
 bytecode file is a program in the same sense a shared object is: nothing about it is checked before it runs,

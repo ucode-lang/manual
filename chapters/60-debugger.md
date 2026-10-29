@@ -260,7 +260,9 @@ containing an instruction, `#from-to` for an instruction range, and a parenthesi
 that ends mid-instruction is a range request, not a truncated one. The names after each operand — `local
 who`, the printed constant — come from the debug information of the chunk, so they are absent for a program
 compiled without it, and the bytes themselves read with chapter 51's rules: an operand of one, two or four
-bytes, most significant first.
+bytes, most significant first. A `STCALL` instruction additionally carries the name of the standard
+library function it invokes in the `stdlib_name` field of the response, which the client renders as
+`STCALL {0x1b0003 : splice, 3 args}`.
 
 The value of this command is a question of the form "is the machine executing what I think this line means".
 The `ADD` above with no operand of its own, the constant folded into a `LOAD`, and the single `LLOC` are

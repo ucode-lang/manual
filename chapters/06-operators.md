@@ -35,8 +35,8 @@ print(5 / 0, " ", -5.0 / 0, " ", 0.0 / 0, " ", 5 % 0, " ", NaN != NaN, "\n");
 Infinity -Infinity NaN NaN true
 ```
 
-The double path (`vm.c:1947-1949`) is the hardware division itself, so `-5.0 / 0` is
-negative infinity and `0.0 / 0` is `NaN`. The integer path (`vm.c:2042-2048`) has no
+The double path (`vm.c:2103-2105`) is the hardware division itself, so `-5.0 / 0` is
+negative infinity and `0.0 / 0` is `NaN`. The integer path (`vm.c:2198-2205`) has no
 hardware answer to lean on and reproduces the same result itself: signed infinity with
 the sign of the numerator, `NaN` for `0 / 0`. The last two columns show where this
 leaves you: `5 % 0` goes through `fmod()` and really is `NaN`, and `NaN != NaN` is
@@ -228,6 +228,28 @@ true true false
 The comma operator evaluates both sides and yields the right one; it is rarely worth
 the confusion.
 
+## typeof
+
+`typeof` is a prefix unary operator, and it is the operator form of the `type()`
+function: for every value but `null` it yields the type name as a string, and for
+`null` it yields `null`, exactly as `type(null)` does.
+
+```ucode
+print(typeof 42, " ", typeof 1.5, " ", typeof "s", " ", typeof [1], "\n");
+print(typeof {}, " ", typeof true, " ", typeof print, "\n");
+print("[", typeof null, "]\n");
+```
+```text
+int double string array
+object bool function
+[]
+```
+
+It is compiled as an internal call to the standard library's `type()` slot, so a script
+that defines its own `type` function does not change what `typeof` reports. Because it
+binds like the other unary operators, `typeof 1 + 2` parses as `(typeof 1) + 2`, not as
+`typeof (1 + 2)`.
+
 ## Precedence
 
 The table below is the order coded in the parser (`include/ucode/internal/compiler.h`),
@@ -249,7 +271,7 @@ loosest first. Each row binds less tightly than the rows below it:
 | additive | `+` `-` |
 | multiplicative | `*` `/` `%` |
 | exponentiation | `**` |
-| unary | `!` `~` `+` `-` `++x` `--x` |
+| unary | `!` `~` `+` `-` `typeof` `++x` `--x` |
 | postfix increment | `x++` `x--` |
 | call and member | `.` `[` `(` |
 | primary | `(…)` |
@@ -287,10 +309,10 @@ print(0 ? 1 : 2 ? 2 : 3, "\n");
 
 Knowing what is *not* there saves time:
 
-- No `typeof` and no `instanceof`. Use the `type()` builtin.
+- No `instanceof`; use `type()` or `typeof`.
 - No `>>>` or `<<<`.
-- No `throw`; raise an exception with the `die()` builtin and catch it with
-  `try { … } catch (e) { … }`.
+- `throw` is a statement, not an expression; `die()` is the function form of the same
+  raise, and either is caught with `try { … } catch (e) { … }`.
 - No `new`, no `class`, no `super`, no `this` in a class sense. Callable objects are
   built with a `__call__` metamethod.
 - No operator overloading of any kind, and no metamethod for arithmetic or comparison.
@@ -300,9 +322,9 @@ Knowing what is *not* there saves time:
 ## Notes
 
 - `-0.0` is falsy and `NaN != NaN`. The globals `NaN` and `Infinity` exist
-  (`vm.c:150-151`), alongside `global`, `modules` and `REQUIRE_SEARCH_PATH`.
+  (`vm.c:156-157`), alongside `global`, `modules` and `REQUIRE_SEARCH_PATH`.
 - Because `==` coerces numbers and strings but composite values compare by identity,
   the safest habit is to write `===` everywhere and let the type errors tell you where
   a conversion was actually wanted.
 - `sprintf("%J", v)` renders infinity as `1e309` and `NaN` as the string `"NaN"`, so
-  JSON output never contains the non-standard `Infinity` token (see types.c:1968-1973).
+  JSON output never contains the non-standard `Infinity` token (see types.c:2113-2126).

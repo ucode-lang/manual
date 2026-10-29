@@ -225,7 +225,7 @@ Reference error: left-hand side expression is null
 In [-e argument], line 1, byte 17:
 
  `let o = null; o.field`
-  Near here ------^
+                ~~^~~~~
 
 254
 ```

@@ -63,14 +63,13 @@ print(a + b, "\n");
 
 **`var` does not exist.** Use `let`, `const`, or a bare assignment to create a global.
 
-**There is no `throw` statement, though there is `try`.** `try`/`catch` catches both interpreter faults
-and `die()`; what is missing is a statement to raise an exception yourself — which is what the `die()`
-builtin is for — and a `finally` clause (chapter 14). Since `die()` is an ordinary function call, it
-raises an exception the way any runtime fault does:
+**`throw` exists, and `try` catches it.** `try`/`catch` catches both interpreter faults and
+`throw`; there is no `finally` clause (chapter 14). `throw` is a statement and `die()` is its
+function form, so either raises an exception the way any runtime fault does:
 
 ```ucode
 try {
-    die("no good");
+    throw "no good";
 } catch (e) {
     print("caught\n");
 }
@@ -80,13 +79,13 @@ caught
 ```
 
 There is no `new`, `class`, `extends` or `super`; no `do { … } while (…)`; no labelled
-statements; no destructuring (`let {a, b} = o` and `let [x, y] = a` are both rejected);
-no default parameter values; no getters or setters in object literals; no `for … of`.
-Numeric keys in object literals are rejected too — `{ 1: "x" }` is a syntax error, while
-`{ "1": "x" }` is fine.
+statements; no default parameter values; no getters or setters in object literals; no
+`for … of`. Destructuring declarations and assignments do exist (chapter 5). Numeric keys in
+object literals are rejected too — `{ 1: "x" }` is a syntax error, while `{ "1": "x" }` is
+fine.
 
-Everything on that list has a workaround that takes two lines, which is the argument
-for leaving it out.
+Everything still absent from that list has a workaround that takes two lines, which is the
+argument for leaving it out.
 
 ## Values are not objects
 
@@ -111,9 +110,9 @@ let a = [1, 2];
 print(a.concat([3]), "\n");
 ```
 
-Calling a non-function raises `Type error: left-hand side is not a function`, which is
-the error you will see most often in your first week with ucode: it fires for every
-method call you write out of habit.
+Calling a non-function raises a `Type error` naming the expression and the value it received, for
+example `a.concat` is not a function, got null instead. That is the error you will see most
+often in your first week with ucode: it fires for every method call you write out of habit.
 
 Indexing a string raises rather than returning a character:
 
@@ -303,7 +302,7 @@ object function
 
 `require()` loads ucode scripts, not built-in C modules; `require("json")` fails because
 `json` is a core function. The globals `modules`, `REQUIRE_SEARCH_PATH` and `global` are
-provided by the interpreter (`vm.c:145-154`).
+provided by the interpreter (`vm.c:148-160`).
 
 ## Errors
 
@@ -320,13 +319,15 @@ If you write **Lua**: forget `pairs`, `ipairs`, `setmetatable`, `#t`, `..`, `~=`
 concatenates strings, `!=` is inequality, and metamethods go in the *prototype*, not in
 a metatable argument. There is no coroutine, and `string.format` becomes `sprintf`.
 
-If you write **JavaScript**: forget methods on values, `for…of`, destructuring, default parameters,
-`class`, `Array.isArray`, template tag functions (template *literals* do exist, chapter 9), automatic
-semicolon insertion, `>>>`, `typeof` — the function `type(v)` returning a string is all there is — and
-`throw`, since `try`/`catch` exists but script code cannot raise an exception except through `die()`.
-Integer division truncates — `7 / 2` is `3` — and a double operand lifts only the operation it is an
-operand of, not the value, so `4 / 3 * 1.0` is `1.0`; `==` on arrays and objects compares
-identity, as in JavaScript, not contents (chapter 6).
+If you write **JavaScript**: forget methods on values, `for…of`, default parameters, `class`,
+`Array.isArray`, template tag functions (template *literals* do exist, chapter 9), automatic
+semicolon insertion, and `>>>`. Destructuring and `typeof` exist, but `typeof null` is `null`
+rather than `"object"`, and a destructuring default applies to `null` rather than `undefined`.
+`throw` exists and `try`/`catch` catches it; throwing a caught exception object preserves its
+category and stacktrace, while passing only its message to `die()` does not. Integer division
+truncates — `7 / 2` is `3` — and a double operand lifts only the operation it is an operand of,
+not the value, so `4 / 3 * 1.0` is `1.0`; `==` on arrays and objects compares identity, as in
+JavaScript, not contents (chapter 6).
 
 If you write **shell**: `system()` returns the command's exit status as an integer, not
 its output. To capture output, use `fs.popen()` and read from the handle. Both
@@ -334,14 +335,14 @@ its output. To capture output, use `fs.popen()` and read from the handle. Both
 string, which is the safer form whenever part of the command comes from outside the script. `$?`-style truthiness does not exist, and `0` means false in ucode where it
 means success in shell — the single most dangerous one-line difference in this book.
 
-**There is no destructuring assignment.** `let [a, b] = pair;` and
-`let {x, y} = obj;` are both rejected with `Expecting variable name`, even though `const`
-and multi-variable `let a = 1, b = 2;` are fine. Index the result instead:
+**Destructuring exists.** `let [a, b] = pair;` and `let {x, y} = obj;` are accepted, as are
+assignment patterns and rest elements. Unlike JavaScript, a default applies to a `null` value
+rather than an `undefined` one, and an object pattern at the start of a statement needs
+parentheses. The older idiom of indexing the result still works:
 
 ```ucode
 const parts = split("eth0.1:1500", ":");
-const name = parts[0];
-const mtu = parts[1];
+const [name, mtu] = parts;
 
 printf("name=%s mtu=%s\n", name, mtu);
 ```
@@ -349,6 +350,5 @@ printf("name=%s mtu=%s\n", name, mtu);
 name=eth0.1 mtu=1500
 ```
 
-Functions that return two values therefore hand back an array, and the caller names the
-positions by hand. The doc comments in the tree follow the same rule; where an example in a
-comment looks like destructuring, treat it as shorthand until the parser says otherwise.
+Functions that return two values still hand back an array; destructuring names the positions,
+and indexing names them by hand. Chapter 5 gives the full pattern syntax.

@@ -162,7 +162,7 @@ as it will be in the tail-call section.
 ## The instruction encoding
 
 An instruction is an opcode byte followed by nothing, or by one operand of one, two, or four bytes, big
-endian — the most significant byte first. There are seventy opcode values, and which of them take an
+endian — the most significant byte first. There are seventy-one opcode values, and which of them take an
 operand, and of what width and sign, is one table, `uc_vm_insn_format[]`, indexed by opcode: a positive
 value is the operand width in bytes and a negative value marks the operand as signed. The table is the
 whole of the encoding, and it is exported, which makes it readable from outside the library:
@@ -180,6 +180,7 @@ whole of the encoding, and it is exported, which makes it readable from outside 
 [I_COPY] = 1
 [I_CALL] = 4
 [I_IMPORT] = 4    [I_EXPORT] = 4    [I_DYNLOAD] = 4
+[I_STCALL] = 4
 ```
 
 Anything absent from the table takes no operand, including every arithmetic and comparison operator. Four
@@ -190,6 +191,7 @@ operands are not plain numbers:
 | `JMP`, `JMPZ` | a branch distance, biased: the stored value minus `0x7fffffff` is the distance from the opcode byte to the target, so `target = offset + distance` |
 | `ULOC`, `UUPV`, `UVAR` | the low 24 bits are a slot, upvalue index or name index; the high 8 bits are an opcode naming the operation, and the handler dispatches through it |
 | `CALL` | bits 0–15 the argument count, bits 16–28 the number of spread arguments, bit 31 "method call" |
+| `STCALL` | the upper 16 bits are the callee's slot in `uc_stdlib_functions[]`, the lower 16 bits the argument count |
 | `CLFN`, `ARFN` | a 1-based function id, followed in the stream by four bytes per upvalue the function captures |
 
 The bias in the branch operand and in a capture word is the same trick: an unbiased signed value cannot be
@@ -258,6 +260,7 @@ Control:
 | `JMPZ` | biased distance | pop a value and branch when it is falsy |
 | `JMPNT` | packed type set, depth and distance | pop a value and branch when its type is outside the packed set, pushing `null` in that case |
 | `CALL` | packed counts | call, as below |
+| `STCALL` | packed slot and argument count | invoke a standard library function by slot, without a call frame; the arguments are the top stack entries and the result is pushed |
 | `RETURN` | — | end the frame, leaving its result on the caller's stack |
 | `CUPV` | — | close the open upvalues of the frame about to be left, then pop |
 | `POP` | — | pop one value, and take one step of the collector |
@@ -265,6 +268,15 @@ Control:
 
 `PRINT` is what a template's literal text compiles to; `print()` as a language function is a normal call to
 a native function, which is why a listing of `print(x, "\n")` shows `LVAR`, `LLOC`, `LOAD`, `CALL`.
+
+`STCALL` calls a standard library function by its slot in the order-frozen `uc_stdlib_functions[]` table,
+not by looking its name up in the runtime scope. That is why a user-defined `type`, `die`, `splice` or
+`rawdelete` cannot shadow the call, and why an empty or retired slot raises a runtime error rather than
+invoking another function. The instruction carries no receiver and is never a tail call. The compiler
+emits it for `typeof`, `throw` and the rest elements of destructuring patterns; emitting it also records
+bytecode version `0x03`, so only a program actually using one of these features is serialised in a form
+an older VM rejects. The trace prints the slot's name beside the operand — `STCALL {0x210001} ; type` —
+and the debugger's disassembly carries the same name in its `stdlib_name` field.
 
 Iteration and lifetime:
 
@@ -462,7 +474,8 @@ still sees only the status and the value.
 
 Chapter 47 has the format in full: the magic word, the version carried in the top byte of the flags word,
 the sources, the constant pool, the exports, and then the function chunks in the same byte arrangement this
-chapter describes. Two facts from it belong here because they explain listings. A loaded program is a
+chapter describes. A program using `I_STCALL` records version `0x03`; one using none of the newer
+instructions is written as `0x02`, the oldest version this release accepts. Two facts from it belong here because they explain listings. A loaded program is a
 program in every respect — it is dispatched and run the same way, more than once — and the debug information
 is what carries the statement spans, the variable name spans and the exception ranges along with the
 instructions. A program compiled with `debug = false` is smaller chiefly because that information is

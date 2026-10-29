@@ -344,7 +344,10 @@ loaded by `require()` registers the value of its top-level `return`, so a progra
 on one file gets that value back from `import()`, not a namespace of exports:
 
 ```ucode
-push(REQUIRE_SEARCH_PATH, "/tmp/mods/*.uc");
+import { writefile } from "fs";
+
+writefile("/tmp/ucode-ch17-retn.uc", "return { a: 1, b: function () { return 2 } };\n");
+push(REQUIRE_SEARCH_PATH, "/tmp/ucode-ch17-*.uc");
 
 let r = require("retn");
 let m = import("retn");
@@ -439,12 +442,12 @@ printf("after the failure: %J, %J\n", keys(modules), type(v));
 ```
 ```text
 first attempt: Unable to compile source file '/tmp/ucode-ch17-bad.uc':
-after the failure: [ "fs", "bad" ], "function"
+after the failure: [ "fs", "bad" ], "object"
 ```
 
-The name `bad` is in the registry after all, holding a value from the aborted load, so a retry of a failed
-`require()` can report success while returning something that is not the module, and `import()` hands back
-the same leftover. Code that loads modules conditionally should test for the module once and keep the
+The name `bad` is in the registry after all, holding the module namespace object from the aborted load,
+so a retry of a failed `require()` can report success while returning something that is not the module,
+and `import()` hands back the same leftover. Code that loads modules conditionally should test for the module once and keep the
 result, rather than retrying under a different loader.
 
 ## Precompiled modules

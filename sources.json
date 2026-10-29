@@ -43,10 +43,17 @@
             "role": "the RPC bus daemon with the ucode plugin",
             "url": "https://github.com/openwrt/rpcd"
         },
+        "ansible-collections/community.openwrt": {
+            "branch": "main",
+            "date": "2026-10-27",
+            "revision": "347f69d78cb9de5da642a707d67ae48ec4a1e852",
+            "role": "the Ansible collection whose modules are ucode programmes",
+            "url": "https://github.com/ansible-collections/community.openwrt"
+        },
         "ucode": {
             "branch": "master",
-            "date": "2026-10-03",
-            "revision": "c05d2187547b309f64c5429739b2dfdc891c5d0c",
+            "date": "2026-10-29",
+            "revision": "a2c42eac6369a0bba0315007c7dc7b7130275340",
             "role": "the interpreter this book documents",
             "url": "https://github.com/ucode-lang/ucode"
         },

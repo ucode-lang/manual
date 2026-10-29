@@ -145,26 +145,31 @@ int main(void)
 }
 ```
 ```text
-Type error: left-hand side is not a function
+Type error: `x` is not a function, got 1 instead
 In probe.uc, line 2, byte 3:
 
  `x();`
-    ^-- Near here
+  ~~^~
 
 
-type error     status=4 return=the null value, 3 keys: type=Type error message=left-hand side is not a function stacktrace=array
+type error     status=4 return=the null value, 3 keys: type=Type error message=`x` is not a function, got 1 instead stacktrace=array
 undeclared     status=0 return=the null value
 the radio is not calibrated
 In probe.uc, line 1, byte 6:
 
  `boom();`
-       ^-- Near here
+  ~~~~~^~
 
 
 user raise     status=4 return=the null value, 3 keys: type=Error message=the radio is not calibrated stacktrace=array
-explicit exit  status=1 return=3, 3 keys: type=Exit message=Terminated stacktrace=array
+explicit exit  status=1 return=, 3 keys: type= message= stacktrace=array
 clean run      status=0 return=7
 ```
+
+The blank fields in the exit row are the pending-record rule: `ucv_to_string()` refuses to format
+any value while an exception record is pending. The exit code is still the integer in `*retval`, and
+the record's type is `EXCEPTION_EXIT` with the message `Terminated`, readable directly from
+`vm->exception`.
 
 Note that reading the record is worth doing before reading `*retval`, and that a run whose program
 *reads* an undeclared name does not fail at all: `return missing;` is `STATUS_OK` with the null value,
@@ -343,18 +348,18 @@ the default handler is kept aside: yes
 a healthy program
   status=0 value=2
 a failing one
-  [reported: type=3 message=left-hand side is not a function]
-  status=4 residue type=3 message=left-hand side is not a function
+  [reported: type=3 message=`x` is not a function, got 1 instead]
+  status=4 residue type=3 message=`x` is not a function, got 1 instead
 then a healthy one again
   status=0 value=3 residue=0
 clearing the record only
   status=0 value=3
 and the default handler still reports properly
-Type error: left-hand side is not a function
+Type error: `x` is not a function, got 1 instead
 In host.uc, line 2, byte 3:
 
  `x();`
-    ^-- Near here
+  ~~^~
 
 
   status=4
@@ -900,24 +905,24 @@ int main(void)
 }
 ```
 ```text
-  [1 frames, 4 values on the stack, pending: left-hand side is not a function]
-Type error: left-hand side is not a function
+  [1 frames, 4 values on the stack, pending: `x` is not a function, got 1 instead]
+Type error: `x` is not a function, got 1 instead
 In hook.uc, line 4, byte 11:
   (3 tail call frames omitted)
 
  `        x();`
-            ^-- Near here
+          ~~^~
 
 
 status=4 visits=1
 a second failure reaches it again
-  [1 frames, 4 values on the stack, pending: left-hand side is not a function]
-Type error: left-hand side is not a function
+  [1 frames, 4 values on the stack, pending: `x` is not a function, got 1 instead]
+Type error: `x` is not a function, got 1 instead
 In hook.uc, line 4, byte 11:
   (3 tail call frames omitted)
 
  `        x();`
-            ^-- Near here
+          ~~^~
 
 
 status=4 visits=2

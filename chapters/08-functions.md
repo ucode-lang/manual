@@ -135,7 +135,7 @@ printf("%J\n", (function () {
 function later() { return "defined"; }
 ```
 ```text
-"error: left-hand side is not a function"
+"error: `later` is not a function, got null instead"
 ```
 
 Functions declared inside a block are local to it, and a function declared inside a function is
@@ -151,7 +151,7 @@ function outer() {
 printf("%J %J\n", outer(), (function () { try { return inner(); } catch (e) { return "error: " + e; } })());
 ```
 ```text
-"inner" "error: left-hand side is not a function"
+"inner" "error: `inner` is not a function, got null instead"
 ```
 
 A name that a later declaration will fill in can be announced ahead of time with a **forward
@@ -372,7 +372,7 @@ printf("%J\n", (function () { try { return self(5); } catch (e) { return "error:
 ```
 ```text
 120 120
-"error: left-hand side is not a function"
+"error: `self` is not a function, got null instead"
 ```
 
 Whether recursion is bounded at all depends on the shape of the recursive expression:

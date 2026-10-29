@@ -19,13 +19,14 @@ hostname /etc
 Like any standard library module, `fs` exports no default, so `import fs from "fs"` fails
 with `Module does not export default`; `require("fs")` works and gives the same object.
 Because the functions are members of the module namespace and not globals, `stat()` alone
-is a `Type error: left-hand side is not a function` — write `fs.stat()`.
+is a `Type error` naming the expression, `stat` is not a function, got null instead —
+write `fs.stat()`.
 
 ## Errors: null plus fs.error()
 
 Almost every `fs` function reports failure the same way: it returns `null` and stores the
 `errno` value in the VM-registry key `fs.last_error`, which `fs.error()` retrieves and
-clears (`lib/fs.c:119-122`):
+clears (`lib/fs.c:118-121`):
 
 ```ucode
 import * as fs from "fs";

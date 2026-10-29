@@ -10,9 +10,9 @@ not an attempt to become one.
 A ucode program is a sequence of statements in a syntax a JavaScript reader can follow without a
 translation layer: `let`, `const`, `function`, arrow functions, objects with identifier keys, template
 literals, `for`/`while`/`switch`, truthiness and coercion rules that mostly match. Under that syntax is
-a different, smaller thing: byte strings rather than character strings, no classes, no `throw`
-statement, no coroutines, and no asynchronous anything. Errors are exceptions and are catchable,
-but there is nothing to await, and a program cannot raise one itself except with `die()`. Values
+a different, smaller thing: byte strings rather than character strings, no classes, no
+coroutines, and no asynchronous anything. Errors are exceptions and are catchable, but there
+is nothing to await, and a program raises one with `throw` or `die()`. Values
 are JSON-shaped — null, boolean, integer, double, string, array, object — plus three kinds that JSON has
 no word for: regular expressions, functions, and resources (file handles, sockets, connections).
 
@@ -54,12 +54,11 @@ trade: less machinery, predictable cost.
 
 **From JavaScript.** Same surface syntax, deliberately smaller semantics. Values are not
 objects: `"abc".length` and `arr.push(x)` are errors, not silent
-`undefined`s (chapter 9, chapter 22). There are no classes, no `throw`
-statement, no `async`/`await`/promises, no generators, no
-destructuring, no default parameters, and no `typeof` operator —
-`type(v)` is a function that returns a string.
-`try`/`catch` does exist and catches real exception objects; there
-is no `finally` clause (chapter 14). `==` on arrays and objects
+`undefined`s (chapter 9, chapter 22). There are no classes, no
+`async`/`await`/promises, no generators, and no default parameters;
+destructuring does exist, and `typeof` is an operator whose result is
+what the `type(v)` function returns. `throw` and `try`/`catch` exist and
+catch real exception objects; there is no `finally` clause (chapter 14). `==` on arrays and objects
 compares identity, as in JavaScript, so a copy of a structure is not equal to its
 original, and the integer type is 64-bit signed with `/` on two integers
 truncating toward zero (chapter 6). Chapter 19 lists the differences in one place; they are worth

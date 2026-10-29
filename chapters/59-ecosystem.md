@@ -4,7 +4,12 @@ Source files referenced in this chapter: `README.md`, `debian/control`,
 `debian/rules`, `openwrt/ucode/Makefile`, `.github/workflows/`, `udbg.c`, `debug_highlight.c`,
 `debug_highlight.h`, `debug_lineedit.c`, `docs/debugger.md`. The embedder quoted in the second section,
 `ucode.c`, is read out of `openwrt/netifd`, branch `master`. The build file quoted beside it,
-`CMakeLists.txt`, is read out of `openwrt/rpcd`, branch `master`. The other files named here belong
+`CMakeLists.txt`, is read out of `openwrt/rpcd`, branch `master`. The Ansible collection quoted below
+is read out of `ansible-collections/community.openwrt`, branch `main`: `galaxy.yml`, `meta/runtime.yml`,
+`plugins/modules/ucode_wrapper.sh`, `plugins/plugin_utils/ucode_action.py`,
+`plugins/module_utils/_basic.uc`, `plugins/modules/uci.uc`, `plugins/modules/wg_interface.uc`,
+`docs/docsite/rst/ucode_mod_dev_guide.rst`, `docs/docsite/rst/user_guide.rst`,
+`docs/docsite/rst/testing_guide.rst`, `tests/ucode/utest.config.uc`. The other files named here belong
 to the ucode repository.
 
 The chapters before this one describe ucode as something you program against or embed. This one
@@ -97,6 +102,7 @@ analysis of them.
 | `openwrt/uhttpd` | embedded | `ucode.c` binds the VM to the request path (chapter 53) |
 | `openwrt/rpcd` | embedded and hosted | a `ucode` plugin module loads scripts from `/usr/share/rpcd/ucode/` (chapter 55) |
 | `jow-/uwsd` | embedded | a single-process HTTP and WebSocket server with script handlers (chapter 54) |
+| `ansible-collections/community.openwrt` | hosted scripts | twenty `.uc` modules driven by Ansible action plugins; `fs`, `uci` and `ubus`; ucode unit tests with `utest` |
 | hostapd as built in OpenWrt trees | embedded | `src/utils/ucode.c` initialises the VM so host control can be scripted (chapter 58) |
 | `immortalwrt/immortalwrt`, `coolsnowwolf/lede`, `lede-project/source`, `istoreos/istoreos`, `Lienol/openwrt`, `Entware/Entware` | both | carry the same integrations as `openwrt/openwrt`, file for file |
 
@@ -109,6 +115,53 @@ handler, the same hostapd `ucode.c` and the same package scripts in each of them
 repository attention the largest consumers are OpenWrt's own trees: `coolsnowwolf/lede` at 31,583 stars,
 `openwrt/openwrt` at 28,425, `immortalwrt/immortalwrt` at 11,598 and `openwrt/luci` at 7,841, against 174 for
 the language repository itself (figures as of 2026-07-19).
+
+## Ansible: community.openwrt
+
+The Ansible collection `community.openwrt` is a third shape: a Python control node drives ucode
+programmes on the target. It manages OpenWrt devices without Python installed on them; the collection
+states that from version 1.9.0 onward all its modules are written in ucode
+(`docs/docsite/rst/user_guide.rst:14-18`). The collection is version 1.11.0 and requires
+`ansible-core` 2.19 or newer (`galaxy.yml:10`, `meta/runtime.yml:6`).
+
+Its modules are ordinary ucode programs, not embedded VM hosts. There are twenty module scripts under
+`plugins/modules/` and four shared utilities under `plugins/module_utils/`: `_basic`, `_file`, `_uci`
+and `_wg`. The modules import the interpreter's `fs`, `uci` and `ubus` modules, plus the utilities;
+`uci.uc` shows the shape (`plugins/modules/uci.uc:6-16`) and `wg_interface.uc` imports both `uci` and
+`ubus` (`plugins/modules/wg_interface.uc:5-9`). The collection's own guide lists `fs`, `math`, `uci`,
+`ubus`, `html` and `lucihttp` as the interpreter modules available on all supported releases, with
+`log`, `uclient` and `uloop` added on 25.12 (`docs/docsite/rst/ucode_mod_dev_guide.rst:47-55`).
+
+The transfer path is what makes this different from a hosted OpenWrt service. Each module has a
+companion action plugin derived from `UCodeActionBase`; that plugin copies the `.uc` module, the
+`_basic` utility and every declared module utility into a remote temporary directory, then runs the
+module through `community.openwrt.ucode_wrapper` (`plugins/plugin_utils/ucode_action.py:23-31,
+54-68, 92-99`). The wrapper sets `WANT_JSON=1`, so Ansible passes the task arguments as a JSON file,
+and then executes the module on the target:
+
+```sh
+WANT_JSON=1
+_dir="$(dirname "$0")"
+exec ucode -S -L "$_dir/module_utils" "$_dir/module.uc" "$1"
+```
+
+(`plugins/modules/ucode_wrapper.sh:8-12`). The `-L` path is why utilities are imported by name, as in
+`import { AnsibleModule } from '_basic';`, rather than by a relative file path. The control node never
+runs ucode; only the target does (`docs/docsite/rst/ucode_mod_dev_guide.rst:65`).
+
+`_basic.uc` is the collection's counterpart of Ansible's `AnsibleModule`: ucode has no classes, so it
+is a factory returning an object that carries parsed parameters and the methods that act on them
+(`plugins/module_utils/_basic.uc:5-20`). Results leave through `exit_json()` and `fail_json()`; the
+shared `emit()` prints a single JSON object on a line of its own and exits non-zero when the result says
+`failed` (`plugins/module_utils/_basic.uc:30-41`). That is the contract Ansible reads from standard
+output, and the same convention as the hosted scripts of the previous chapters, but the caller is the
+Ansible module runner rather than a long-lived OpenWrt daemon.
+
+The collection also carries its own ucode test suite: `tests/ucode/` uses the `utest` framework, with a
+configuration that sets the module search path and proxies the `_basic` utility
+(`tests/ucode/utest.config.uc:5-13`). The tests are run with `nox -e ucode_units`
+(`docs/docsite/rst/testing_guide.rst:55-59`), which is a second kind of ucode consumer inside the
+collection itself: the language is used both for the modules and for testing them.
 
 ## Packaging
 

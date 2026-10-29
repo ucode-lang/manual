@@ -21,7 +21,7 @@ The following words are reserved and cannot be used as names:
 break   case    catch   const   continue  default  delete  else
 elif    endfor  endif   endwhile  endfunction  export  false  for
 function  if    import  in      let       null     return  switch
-this    true    try     while
+this    throw   true    try     typeof    while
 ```
 
 Case matters: `if_`, `IF`, `If` and `ifname` are all ordinary names.
@@ -114,6 +114,77 @@ printf("%J %J\n", delete temp.a, temp);
 ```
 ```text
 true { }
+```
+
+## Destructuring
+
+`let` and `const` accept array and object patterns, and the same patterns can stand on the left of an
+assignment. A pattern is built from assignment targets: names, members, nested patterns, holes, default
+values, computed keys and rest elements.
+
+```ucode
+let [a, b] = [1, 2];
+const { x, y: z, w = 5 } = { x: 10, y: 20 };
+let [p, [q, r = 7], , s] = [1, [2], 3, 4];
+
+printf("%d %d\n", a, b);
+printf("%d %d %d\n", x, z, w);
+printf("%d %d %d %d\n", p, q, r, s);
+```
+```text
+1 2
+10 20 5
+1 2 7 4
+```
+
+A default applies when the loaded value is `null`, and may refer to an earlier binding in the same
+pattern:
+
+```ucode
+let [a = 1, b = a + 1] = [];
+let [c = 1, d = 2] = [null, 0];
+
+printf("%d %d %d %d\n", a, b, c, d);
+```
+```text
+1 2 1 0
+```
+
+A hole skips an array element; a rest element collects what is left of the container:
+
+```ucode
+let [a, ...r] = [1, 2, 3, 4];
+let { b, ...o } = { b: 1, c: 2, d: 3 };
+
+printf("%d %J %d %J\n", a, r, b, o);
+```
+```text
+1 [ 2, 3, 4 ] 1 { "c": 2, "d": 3 }
+```
+
+An assignment pattern evaluates to the assigned value and may target variables, members or array items:
+
+```ucode
+let m, n, o = {}, arr = [1, 2, 3];
+
+[m, n] = [3, 4];
+[o.a, o["b"], arr[1]] = [10, 20, 30];
+({ m, n: o.k = 99 } = { m: "M" });
+let v = [m, n] = [8, 9];
+
+printf("%d %d %J %J %J\n", m, n, o, arr, v);
+```
+```text
+8 9 { "a": 10, "b": 20, "k": 99 } [ 1, 30, 3 ] [ 8, 9 ]
+```
+
+An object pattern at the start of a statement has to be parenthesised, because `{` would otherwise open
+a block. The initializer is evaluated first, then the targets and their loaded values in source order.
+A declared name is not available inside its own pattern's initializer:
+
+```ucode
+//! expect: syntax
+let [a] = a;
 ```
 
 ## Scope
@@ -284,7 +355,7 @@ Reference error: access to undeclared variable x
 In [-e argument], line 1, byte 17:
 
  `printf("%.J\n", x)`
-  Near here ------^
+  ~~~~~~~~~~~~~~~~^~
 ```
 
 The same applies to reading a name inside its own declaration — the difference is that the

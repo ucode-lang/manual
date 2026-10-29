@@ -113,7 +113,8 @@ sqrt=1.414214
 ## Type names and layout
 
 Four functions answer questions about C types by name: `sizeof`, `alignof`, `offsetof` and
-`typeof`. Structures can be declared for the purpose.
+`typeof`. This `ffi.typeof` is a module function, distinct from the language's `typeof`
+operator. Structures can be declared for the purpose.
 
 ```ucode
 import * as ffi from "ffi";

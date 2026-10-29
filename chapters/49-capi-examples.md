@@ -332,15 +332,21 @@ whole value of the example, reproduced in full:
 $ ./build/examples/exception-handler
 Program raised an exception:
   type=3
-  message=left-hand side is not a function
+  message=`doesnotexist` is not a function, got null instead
   stacktrace=[
   {
     "filename": "my program",
     "line": 1,
     "byte": 35,
+    "statement": {
+      "line": 1,
+      "byte": 22,
+      "endline": 1,
+      "endbyte": 37
+    },
     "function": "fail",
     "tco": 1,
-    "context": "In fail(), file my program, line 1, byte 35:\n  (1 tail call frames omitted)\n  called from function map ([C])\n  called from anonymous function (my program:1:61)\n\n `{% function fail() { doesnotexist(); } map([1], x => fail(x)); %}`\n  Near here ------------------------^\n"
+    "context": "In fail(), file my program, line 1, byte 35:\n  (1 tail call frames omitted)\n  called from function map ([C])\n  called from anonymous function (my program:1:61)\n\n `{% function fail() { doesnotexist(); } map([1], x => fail(x)); %}`\n                       ~~~~~~~~~~~~~^~\n"
   },
   {
     "function": "map"
@@ -348,7 +354,13 @@ Program raised an exception:
   {
     "filename": "my program",
     "line": 1,
-    "byte": 61
+    "byte": 61,
+    "statement": {
+      "line": 1,
+      "byte": 40,
+      "endline": 1,
+      "endbyte": 63
+    }
   }
 ]
 An error occurred while running the program
@@ -362,7 +374,9 @@ also carries the printable wording, so the number is the stable thing to match o
 innermost first. `map` contributes a bare `{"function":"map"}` entry because a native function has no source
 position; a `[C]` frame is told apart from a script frame by having no `filename`. And `context` holds the
 same text the default handler would have printed, carriage-return-newline encoded inside a json string, which
-means the machine-readable form loses nothing a human reader needed.
+means the machine-readable form loses nothing a human reader needed. Script frames also carry a
+`statement` object giving the byte span of the failing statement, so a consumer can locate the expression
+without parsing the `context` string.
 
 ### Type is a number first
 

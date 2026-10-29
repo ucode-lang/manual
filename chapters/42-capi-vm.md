@@ -223,10 +223,15 @@ run(uc_vm_t *vm, const char *label, const char *text)
 
 	printf("%-12s %-12s", label, statusname(uc_vm_execute(vm, program, &retval)));
 
-	s = ucv_to_string(vm, retval);
-	printf(" value=%s\n", s);
-
-	free(s);
+	/* an EXIT value is an integer; ucv_to_string() declines to render it while
+	 * the EXCEPTION_EXIT record is pending, so read it directly */
+	if (retval && ucv_type(retval) == UC_INTEGER) {
+		printf(" value=%lld\n", (long long)ucv_int64_get(retval));
+	} else {
+		s = ucv_to_string(vm, retval);
+		printf(" value=%s\n", s);
+		free(s);
+	}
 	ucv_put(retval);
 	uc_program_put(program);
 }
@@ -252,6 +257,9 @@ returning    STATUS_OK    value=text
 no return    STATUS_OK    value=null
 exit call    STATUS_EXIT  value=3
 ```
+
+A `STATUS_EXIT` value is an integer. `ucv_to_string()` returns an empty string while the
+`EXCEPTION_EXIT` record is still pending, so a host reads the exit code from the value directly.
 
 ### What a run leaves behind
 

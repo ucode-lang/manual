@@ -116,13 +116,14 @@ try {
 ```
 ```text
 frames=3
-[ "filename", "line", "byte", "function", "context" ]
+[ "filename", "line", "byte", "statement", "function", "context" ]
 [ [ 2, "inner" ], [ 6, "outer" ], [ 10, "(toplevel)" ] ]
 ```
 
 `filename` is the source the frame belongs to — the script path, or `[-e argument]` for code given on the
-command line — `line` and `byte` locate it, `function` names the enclosing function or is `null` at
-top level, and `context` holds the formatted source excerpt: the same text the interpreter writes to
+command line — `line` and `byte` locate it, `statement` gives the enclosing statement's span as
+`{ line, byte, endline, endbyte }`, `function` names the enclosing function or is `null` at top level,
+and `context` holds the formatted source excerpt: the same text the interpreter writes to
 stderr for an uncaught exception, including the caret line. A log message can therefore include the
 offending line without the program reading the source file itself.
 
@@ -163,16 +164,19 @@ The interpreter raises four categories of its own, and `die()` and `assert()` ad
 
 | `e.type` | Raised by | Typical message |
 |---|---|---|
-| `Error` | `die()`, `assert()` | the message given, or `Died` / `Assertion failed` |
-| `Type error` | an operation applied to the wrong kind of value | `left-hand side is not a function`, `unable to convert object to number` |
+| `Error` | `throw` or `die()` with a non-exception value; `assert()` | the message given, or `Died` / `Assertion failed` |
+| `Type error` | an operation applied to the wrong kind of value | `o.missing` is not a function, got null instead; `unable to convert object to number` |
 | `Reference error` | dereferencing through `null`, or a key operation the value kind cannot carry | `left-hand side expression is null`, `left-hand side expression is not an object` |
 | `Syntax error` | compilation, including `loadstring()` and `loadfile()` | `Unexpected token`, `Expecting ';'` |
 | `Runtime error` | the loader and the file-level machinery | `No module named 'x' could be found`, `Unable to open source file ...` |
 
+An exception object passed to `throw` or `die()` keeps its own category; the `Error` row is what a
+non-exception value becomes.
+
 Worth noticing is what is *not* in the list. Arithmetic and comparison never fail: `"a" * 2` and
 `1 + {}` coerce and produce a number, as chapter 6 describes, and indexing past the end of an array
-returns `null` rather than raising. A call to an undefined name is a `Type error` about the left-hand
-side not being a function, not a `Reference error` about the name, because in lax mode an undefined name
+returns `null` rather than raising. A call to an undefined name is a `Type error` naming the expression
+and the value it received, not a `Reference error` about the name, because in lax mode an undefined name
 reads as `null` (chapter 5) and calling `null` is a type error:
 
 ```ucode
@@ -183,7 +187,7 @@ try {
 }
 ```
 ```text
-Type error: left-hand side is not a function
+Type error: `nosuchfunction` is not a function, got null instead
 ```
 
 Under `-S` the same line fails earlier and more honestly, naming the missing symbol:
@@ -195,13 +199,41 @@ Reference error: access to undeclared variable nosuchfunction
 
 ## Raising
 
-There is no `throw` statement. The way to raise is `die()`, which takes any value and raises it as an
-`Error` whose message is that value rendered:
+`throw` is the statement form and `die()` the function form. Both hand a value to the exception
+machinery; `throw` is compiled as an internal call to `die()`, so a script that defines its own
+`die` function does not take over the statement.
+
+```ucode
+try {
+    throw "boom";
+} catch (e) {
+    printf("%s: %s\n", e.type, e.message);
+}
+```
+```text
+Error: boom
+```
+
+A bare `throw;` raises without a message, as `die()` with no argument does:
+
+```ucode
+try {
+    throw;
+} catch (e) {
+    printf("%J\n", e.message);
+}
+```
+```text
+"Died"
+```
+
+`throw` accepts any expression. A value that is not an exception object becomes an `Error` whose
+message is that value rendered:
 
 ```ucode
 for (let v in [null, 42, { a: 1 }, [1, 2]]) {
     try {
-        die(v);
+        throw v;
     } catch (e) {
         printf("%J\n", e.message);
     }
@@ -212,6 +244,46 @@ for (let v in [null, 42, { a: 1 }, [1, 2]]) {
 "42"
 "{ \"a\": 1 }"
 "[ 1, 2 ]"
+```
+
+A caught exception object is the exception, not a string. Throwing it again preserves its category and
+stacktrace:
+
+```ucode
+try {
+    let x = null;
+    x.field;
+} catch (e) {
+    printf("original: %s\n", e.type);
+
+    try {
+        throw e;
+    } catch (e2) {
+        printf("rethrown: %s %s\n", e2.type, e2.message);
+    }
+}
+```
+```text
+original: Reference error
+rethrown: Reference error left-hand side expression is null
+```
+
+Passing only the message to `die()` loses the category, because a string is not an exception object:
+
+```ucode
+try {
+    let x = null;
+    x.field;
+} catch (e) {
+    try {
+        die(e.message);
+    } catch (e2) {
+        printf("message-only: %s %s\n", e2.type, e2.message);
+    }
+}
+```
+```text
+message-only: Error left-hand side expression is null
 ```
 
 `null` and no argument at all both mean "no message", and anything else goes through the value renderer,
@@ -235,29 +307,6 @@ assert passed: true
 Error: Assertion failed
 ```
 
-Raising the caught value again loses its category, because the only way to raise is `die()` and `die()`
-always raises `Error`. A handler that wants to pass a fault upward unwrapped has to settle for the
-message:
-
-```ucode
-try {
-    let x = null;
-    x.field;
-} catch (e) {
-    printf("original: %s\n", e.type);
-
-    try {
-        die(e.message);
-    } catch (e2) {
-        printf("re-raised: %s %s\n", e2.type, e2.message);
-    }
-}
-```
-```text
-original: Reference error
-re-raised: Error left-hand side expression is null
-```
-
 ## Uncaught exceptions
 
 A fault that no `catch` intercepts ends the program. The message goes to stderr in a fixed shape — the
@@ -270,7 +319,7 @@ Reference error: left-hand side expression is null
 In [-e argument], line 1, byte 17:
 
  `let x = null; x.field`
-  Near here ------^
+                ~~^~~~~
 
 $ echo $?
 254
@@ -279,7 +328,7 @@ boom
 In [-e argument], line 1, byte 11:
 
  `die("boom")`
-            ^-- Near here
+  ~~~~~~~~~~^
 
 status=254
 ```
@@ -462,10 +511,10 @@ Error: cannot read /definitely/not/here: No such file or directory
 | Question | Answer |
 |---|---|
 | Catch syntax | `try { } catch (e) { }`; binding optional; block required; no `finally` |
-| Raise | `die(value)` or `assert(cond[, msg])`; there is no `throw` |
+| Raise | `throw expr;` (or bare `throw;`), `die(value)`, or `assert(cond[, msg])` |
 | Caught value | object with `type`, `message`, `stacktrace` |
 | `type` values | `Error`, `Type error`, `Reference error`, `Syntax error`, `Runtime error` |
-| `stacktrace[i]` | `{ filename, line, byte, function, context }`, innermost first |
+| `stacktrace[i]` | `{ filename, line, byte, statement, function, context }`, innermost first |
 | Renders as | its message (`%s`, `+`, `%J` all give the message) |
 | Uncaught status | 254; a compilation failure of the main script is 255 |
 | `exit()` | terminates, is not catchable |

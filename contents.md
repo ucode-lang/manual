@@ -6,8 +6,7 @@
 
 <!-- no pdf -->
 **Download.** A PDF edition of this manual — the same text, typeset for print
-and offline reading — is available for download
-[here](ucode-manual.pdf).
+and offline reading — is available [here](ucode-manual.pdf).
 <!-- /no pdf -->
 
 ---
@@ -31,11 +30,11 @@ your own C program. Part V is about where ucode lives in the wild.
 4. **[Values and types](chapters/04-values-types.md)** · The value types, `type()` and
    its tenth name `resource`, truth and coercion, signed and unsigned integers, the
    number line's edge cases.
-5. **[Names, scope and bindings](chapters/05-names-scope.md)** · `let`, `const`, global
-   variables, function scope, block scope, closures and upvalues, strict mode.
+5. **[Names, scope and bindings](chapters/05-names-scope.md)** · `let`, `const`, destructuring
+   patterns, global variables, function scope, block scope, closures and upvalues, strict mode.
 6. **[Operators](chapters/06-operators.md)** · Arithmetic, comparison and the two notions
    of equality, logical and nullish operators, bitwise operators and unsigned results,
-   assignment forms, `delete`, `in`, optional chaining, the precedence table, the
+   assignment forms, `typeof`, `delete`, `in`, optional chaining, the precedence table, the
    division-by-zero and `**` associativity quirks.
 7. **[Control structures](chapters/07-control-structures.md)** · `if`, `while`,
    `for(;;)`, `for ... in` with one and two loop variables, `switch`, the brace-free
@@ -57,8 +56,8 @@ your own C program. Part V is about where ucode lives in the wild.
 13. **[Regular expressions](chapters/13-regexp.md)** · POSIX ERE, flags, `regexp()`,
     `match`, `replace`, `wildcard`, capture groups, why patterns are not Perl.
 14. **[Errors and exceptions](chapters/14-errors.md)** · Runtime errors, the exception
-    types, the exception object, `try`/`catch` (there is no `throw` statement and no `finally`), `die`,
-    `assert`, `warn`, `exit`, tracebacks.
+    types, the exception object, `try`/`catch` (no `finally`), `throw`, `die`, `assert`, `warn`,
+    `exit`, tracebacks.
 15. **[JSON and other notations](chapters/15-json.md)** · `json()` for parsing (text and
     stream), `%J` for serialising, the ucode-literal round trip, what cannot be
     serialised, and why there is no `json.parse`.

@@ -240,8 +240,9 @@ bytewise.
 
 ## Notes
 
-- `type()` is the only type inspection the language offers; there is no `typeof`
-  operator and no `instanceof`.
+- `type()` and `typeof` are the type inspection the language offers; `typeof` is the
+  operator form of `type()` and returns `null` for a `null` value. There is no
+  `instanceof`.
 - Handles to external things — the file returned by `fs.open()`, a socket, a ubus
   connection — are *resources*, and `type()` names them as such:
 

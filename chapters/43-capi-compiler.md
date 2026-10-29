@@ -156,7 +156,7 @@ Reference error: access to undeclared variable counter
 In strict, line 1, byte 11:
 
  `counter = 1;`
-            ^-- Near here
+  ~~~~~~~~~~^~
 
 
    status=4
@@ -399,17 +399,17 @@ int main(void)
 ```
 ```text
 == written with debug set
-Type error: left-hand side is not a function
+Type error: `x` is not a function, got 1 instead
 In boom.uc, line 3, byte 7:
   (1 tail call frames omitted)
 
  `    x();`
-        ^-- Near here
+      ~~^~
 
 
    status=4
 == written with debug clear
-Type error: left-hand side is not a function
+Type error: left-hand side is not a function, got 1 instead
 In [no source], line 1, byte 10:
   (1 tail call frames omitted)
 
@@ -431,9 +431,11 @@ into the flags that follow it.
 ### Versions
 
 Bytecode is checked against the library that reads it, and a mismatch is reported through the same error
-string rather than by running nonsense. The version is `UCODE_BYTECODE_VERSION`, currently `0x02`. A file
-begins with the magic word and a big-endian flags word whose first byte is the version, so the check is
-three lines of C to demonstrate:
+string rather than by running nonsense. The version is `UCODE_BYTECODE_VERSION`, currently `0x03`; the
+oldest version the library accepts is `UCODE_BYTECODE_VERSION_MIN`, `0x02`. A program using no newer
+instruction is written as `0x02`, while one using `typeof`, `throw` or a destructuring rest element is
+written as `0x03`. A file begins with the magic word and a big-endian flags word whose first byte is the
+version, so the check is three lines of C to demonstrate:
 
 ```c
 #include <stdio.h>
@@ -489,12 +491,13 @@ int main(void)
 ```
 ```text
 magic=0x1b756362 flags=0x02000000
-Bytecode version mismatch, got 0x7f, expected 0x02
+Bytecode version mismatch, got 0x7f, expected 0x02 to 0x03
 ```
 
 Which is the practical form of a rule worth stating plainly: a deployed `.uc.o` belongs to the library
 version that produced it, and an update of the library means recompiling the deployed programs. There is no
-compatibility promise across versions, which is why the number is checked rather than negotiated. The other
+compatibility promise across versions, which is why the number is checked rather than negotiated. The
+message names the accepted range, `0x02` to `0x03`, not a single version. The other
 flag bits are what chapter 47 itemises: debug information, source information, embedded source text, and
 whether the program exports names.
 

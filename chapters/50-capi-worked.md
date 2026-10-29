@@ -268,11 +268,11 @@ compute    status=STATUS_OK value=5
 $ echo $?
 0
 $ ./prog crash
-Type error: left-hand side is not a function
+Type error: `f` is not a function, got 1 instead
 In crash, line 2, byte 3:
 
  `f();`
-    ^-- Near here
+  ~~^~
 
 
 crash      status=ERROR_RUNTIME

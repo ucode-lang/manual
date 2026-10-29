@@ -19,7 +19,8 @@ chapter that starts quoting a new file or a new repository appears here the next
 
 | Repository | Branch | Revision | Committed | Quoted by |
 |---|---|---|---|---|
-| `ucode-lang/ucode` | `master` | `c05d2187547b309f64c5429739b2dfdc891c5d0c` | 2026-10-03 | the interpreter this book documents |
+| `ucode-lang/ucode` | `master` | `a2c42eac6369a0bba0315007c7dc7b7130275340` | 2026-10-29 | the interpreter this book documents |
+| `ansible-collections/community.openwrt` | `main` | `347f69d78cb9de5da642a707d67ae48ec4a1e852` | 2026-10-27 | the Ansible collection whose modules are ucode programmes |
 | `jow-/uwsd` | `master` | `1450021ba05a6a801e8c0ad446e3b2d8458ba976` | 2026-09-10 | the resident websocket and HTTP server |
 | `openwrt/firewall4` | `master` | `c2ae8c8940a89407da32fbd662d4010ee2c9bbe6` | 2026-08-27 | the nftables frontend built as ucode programmes |
 | `openwrt/luci` | `master` | `06e111ab07b902f2a746fcd465763eb78e2acf35` | 2026-09-16 | the web management interface built on ucode |
@@ -34,137 +35,137 @@ commits and no other.
 
 ## Chapter 06, Operators
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `types.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/types.c#L1968-L1973`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/types.c#L2113-L2126`
 * `vm.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/vm.c#L150-L151`
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/vm.c#L1947-L1949`
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/vm.c#L2042-L2048`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/vm.c#L156-L157`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/vm.c#L2103-L2105`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/vm.c#L2198-L2205`
 
 ## Chapter 13, Regular expressions
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `compiler.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/compiler.c#L76`
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/compiler.c#L676`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/compiler.c#L81`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/compiler.c#L696`
 * `types.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/types.c#L1485`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/types.c#L1538`
 
 ## Chapter 15, JSON and other notations
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `lib.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lib.c#L3699-L3789`
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lib.c#L6276`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lib.c#L3774-L3864`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lib.c#L6343`
 * `types.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/types.c#L1708`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/types.c#L1747`
 
 ## Chapter 19, Idiosyncrasies
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `vm.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/vm.c#L145-L154`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/vm.c#L148-L160`
 
 ## Chapter 25, fs
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `lib/fs.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lib/fs.c#L119-L122`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lib/fs.c#L118-L121`
 
 ## Chapter 49, The six example programs
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `examples/execute-string.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/execute-string.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/execute-string.c`
 * `examples/execute-file.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/execute-file.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/execute-file.c`
 * `examples/native-function.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/native-function.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/native-function.c`
 * `examples/exception-handler.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/exception-handler.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/exception-handler.c`
 * `examples/state-reuse.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/state-reuse.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/state-reuse.c`
 * `examples/state-reset.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/state-reset.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/state-reset.c`
 * `examples/CMakeLists.txt`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/CMakeLists.txt`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/CMakeLists.txt`
 * `main.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/main.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/main.c`
 
 ## Chapter 50, A worked embedding
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `examples/execute-string.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/execute-string.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/execute-string.c`
 * `examples/native-function.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/native-function.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/native-function.c`
 * `examples/exception-handler.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/examples/exception-handler.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/examples/exception-handler.c`
 * `include/ucode/lib.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/lib.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/lib.h`
 * `include/ucode/types.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/types.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/types.h`
 
 ## Chapter 51, Inside the interpreter
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `lexer.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lexer.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lexer.c`
 * `include/ucode/internal/lexer.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/internal/lexer.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/internal/lexer.h`
 * `compiler.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/compiler.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/compiler.c`
 * `include/ucode/internal/compiler.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/internal/compiler.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/internal/compiler.h`
 * `chunk.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/chunk.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/chunk.c`
 * `program.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/program.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/program.c`
 * `vm.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/vm.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/vm.c`
 * `include/ucode/internal/vm.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/internal/vm.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/internal/vm.h`
 * `include/ucode/internal/chunk.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/internal/chunk.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/internal/chunk.h`
 * `include/ucode/internal/program.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/internal/program.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/internal/program.h`
 
 ## Chapter 52, Deployment models
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `CMakeLists.txt`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/CMakeLists.txt`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/CMakeLists.txt`
 * `main.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/main.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/main.c`
 * `program.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/program.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/program.c`
 * `include/ucode/program.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/program.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/program.h`
 * `openwrt/ucode/Makefile`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/openwrt/ucode/Makefile`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/openwrt/ucode/Makefile`
 * `debian/rules`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debian/rules`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debian/rules`
 * `include/ucode/vm.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/include/ucode/vm.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/include/ucode/vm.h`
 
 ## Chapter 53, uhttpd: ucode as a web backend
 
@@ -339,29 +340,29 @@ address below is that repository's address of the file named, at that revision.
 
 ## Chapter 59, The wider ecosystem
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `README.md`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/README.md`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/README.md`
 * `debian/control`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debian/control`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debian/control`
 * `debian/rules`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debian/rules`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debian/rules`
 * `openwrt/ucode/Makefile`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/openwrt/ucode/Makefile`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/openwrt/ucode/Makefile`
 * `.github/workflows/`:
-  * `https://github.com/ucode-lang/ucode/tree/c05d2187547b309f64c5429739b2dfdc891c5d0c/.github/workflows`
+  * `https://github.com/ucode-lang/ucode/tree/a2c42eac6369a0bba0315007c7dc7b7130275340/.github/workflows`
 * `udbg.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/udbg.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/udbg.c`
 * `debug_highlight.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debug_highlight.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debug_highlight.c`
 * `debug_highlight.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debug_highlight.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debug_highlight.h`
 * `debug_lineedit.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debug_lineedit.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debug_lineedit.c`
 * `docs/debugger.md`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/docs/debugger.md`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/docs/debugger.md`
 
 Read out of `openwrt/netifd`, branch `master`, at revision `06d06c86d757196e56bb13a1a8d6d69df7cad04d`. Every address
 below is that repository's address of the file named, at that revision.
@@ -376,54 +377,83 @@ below is that repository's address of the file named, at that revision.
   * `https://github.com/openwrt/rpcd/blob/e37ed9d814699098eb7e26c8b33c054840782dfb/CMakeLists.txt#L12`
   * `https://github.com/openwrt/rpcd/blob/e37ed9d814699098eb7e26c8b33c054840782dfb/CMakeLists.txt#L69-L74`
 
+Read out of `ansible-collections/community.openwrt`, branch `main`, at revision
+`347f69d78cb9de5da642a707d67ae48ec4a1e852`. Every address below is that repository's address of the file named, at
+that revision.
+
+* `galaxy.yml`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/galaxy.yml#L10`
+* `meta/runtime.yml`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/meta/runtime.yml#L6`
+* `plugins/modules/ucode_wrapper.sh`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/plugins/modules/ucode_wrapper.sh#L8-L12`
+* `plugins/plugin_utils/ucode_action.py`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/plugins/plugin_utils/ucode_action.py#L23-L31`
+* `plugins/module_utils/_basic.uc`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/plugins/module_utils/_basic.uc#L5-L20`
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/plugins/module_utils/_basic.uc#L30-L41`
+* `plugins/modules/uci.uc`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/plugins/modules/uci.uc#L6-L16`
+* `plugins/modules/wg_interface.uc`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/plugins/modules/wg_interface.uc#L5-L9`
+* `docs/docsite/rst/ucode_mod_dev_guide.rst`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/docs/docsite/rst/ucode_mod_dev_guide.rst#L47-L55`
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/docs/docsite/rst/ucode_mod_dev_guide.rst#L65`
+* `docs/docsite/rst/user_guide.rst`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/docs/docsite/rst/user_guide.rst#L14-L18`
+* `docs/docsite/rst/testing_guide.rst`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/docs/docsite/rst/testing_guide.rst#L55-L59`
+* `tests/ucode/utest.config.uc`:
+  * `https://github.com/ansible-collections/community.openwrt/blob/347f69d78cb9de5da642a707d67ae48ec4a1e852/tests/ucode/utest.config.uc#L5-L13`
+
 ## Chapter 60, The debugger
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `lib/debug.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lib/debug.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lib/debug.c`
 * `lib/debug_remote.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lib/debug_remote.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lib/debug_remote.c`
 * `lib/debug_proto.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lib/debug_proto.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lib/debug_proto.c`
 * `lib/debug_proto.h`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/lib/debug_proto.h`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/lib/debug_proto.h`
 * `udbg.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/udbg.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/udbg.c`
 * `debug_highlight.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debug_highlight.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debug_highlight.c`
 * `debug_lineedit.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debug_lineedit.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debug_lineedit.c`
 * `main.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/main.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/main.c`
 * `docs/debugger.md`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/docs/debugger.md`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/docs/debugger.md`
 
 ## Chapter 61, Testing and tooling
 
-Read out of `ucode-lang/ucode`, branch `master`, at revision `c05d2187547b309f64c5429739b2dfdc891c5d0c`. Every
+Read out of `ucode-lang/ucode`, branch `master`, at revision `a2c42eac6369a0bba0315007c7dc7b7130275340`. Every
 address below is that repository's address of the file named, at that revision.
 
 * `tests/CMakeLists.txt`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/tests/CMakeLists.txt`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/tests/CMakeLists.txt`
 * `tests/cram/CMakeLists.txt`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/tests/cram/CMakeLists.txt`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/tests/cram/CMakeLists.txt`
 * `tests/custom/CMakeLists.txt`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/tests/custom/CMakeLists.txt`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/tests/custom/CMakeLists.txt`
 * `tests/custom/run_tests.uc`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/tests/custom/run_tests.uc`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/tests/custom/run_tests.uc`
 * `tests/custom/99_debugger/run_debugger_tests.uc`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/tests/custom/99_debugger/run_debugger_tests.uc`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/tests/custom/99_debugger/run_debugger_tests.uc`
 * `tests/fuzz/CMakeLists.txt`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/tests/fuzz/CMakeLists.txt`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/tests/fuzz/CMakeLists.txt`
 * `jsdoc/conf.json`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/jsdoc/conf.json`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/jsdoc/conf.json`
 * `jsdoc/c-transpiler.js`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/jsdoc/c-transpiler.js`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/jsdoc/c-transpiler.js`
 * `package.json`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/package.json`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/package.json`
 * `.github/workflows/`:
-  * `https://github.com/ucode-lang/ucode/tree/c05d2187547b309f64c5429739b2dfdc891c5d0c/.github/workflows`
+  * `https://github.com/ucode-lang/ucode/tree/a2c42eac6369a0bba0315007c7dc7b7130275340/.github/workflows`
 * `debug_highlight.c`:
-  * `https://github.com/ucode-lang/ucode/blob/c05d2187547b309f64c5429739b2dfdc891c5d0c/debug_highlight.c`
+  * `https://github.com/ucode-lang/ucode/blob/a2c42eac6369a0bba0315007c7dc7b7130275340/debug_highlight.c`
