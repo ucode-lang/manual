@@ -211,6 +211,17 @@ printf("%J %J\n", split("a,b,c", ","), split("a,b,c", ",", 2));
 [ "a", "b", "c" ] [ "a", "b,c" ]
 ```
 
+The separator may be a compiled pattern rather than a string. A pattern that can match
+nothing does not stall the split: an empty match at the current position is skipped and
+its character becomes part of the next piece, while a non-empty match ends the piece:
+
+```ucode
+printf("%J %J\n", split("foo,bar,baz", regexp("[ao]")), split("abc", regexp("b*")));
+```
+```text
+[ "f", "", ",b", "r,b", "z" ] [ "a", "c" ]
+```
+
 ### join() takes the separator first
 
 `join(separator, array)` — separator first, array second, which is the reverse of the
@@ -240,8 +251,9 @@ null [ "8080" ]
 ```
 
 A successful match returns an array of the captured groups, and regular expressions are
-POSIX extended, not Perl-style — character classes and repetition work, but the
-Perl-specific shorthands do not. Chapter 13 covers them properly.
+POSIX extended, not Perl-style — character classes and repetition work, and the `\d`,
+`\w` and `\s` shorthands are rewritten into POSIX classes, but lookaround and the rest
+of Perl's pattern language are absent. Chapter 13 covers them properly.
 
 `replace(string, from, to [, count])` replaces every occurrence by default, unlike
 JavaScript's `String.prototype.replace` with a string pattern, which replaces only the

@@ -96,6 +96,16 @@ A socket value is a resource that owns a file descriptor. It is closed when the 
 garbage-collected, but a script that should release a descriptor at a known point calls
 `close()`.
 
+The third argument is the protocol number. For `AF_INET` and `AF_INET6` it is handed to
+`socket()` as given, and `0` means the default protocol for the type. For `AF_PACKET` on
+Linux the number is a host-order value that the module byte-swaps before passing it, so
+`0x0800` means `ETH_P_IP` — write it the way the C header spells it, not the way it looks
+on the wire. The same convention holds for the `protocol` field of an `AF_PACKET` address
+object passed to `bind()`.
+
+`AF_PACKET` sockets are Linux-only and a raw one needs root, so creating one usually
+succeeds only for a privileged script on the target device.
+
 `open(fd)` goes the other way, wrapping a descriptor that came from somewhere else — an
 inherited descriptor, one received through `SCM_RIGHTS`, one opened by an `ffi` call — into
 a socket object with all the methods attached.

@@ -35,8 +35,8 @@ print(5 / 0, " ", -5.0 / 0, " ", 0.0 / 0, " ", 5 % 0, " ", NaN != NaN, "\n");
 Infinity -Infinity NaN NaN true
 ```
 
-The double path (`vm.c:2103-2105`) is the hardware division itself, so `-5.0 / 0` is
-negative infinity and `0.0 / 0` is `NaN`. The integer path (`vm.c:2198-2205`) has no
+The double path (`vm.c:2102-2111`) is the hardware division itself, so `-5.0 / 0` is
+negative infinity and `0.0 / 0` is `NaN`. The integer path (`vm.c:2198-2202`) has no
 hardware answer to lean on and reproduces the same result itself: signed infinity with
 the sign of the numerator, `NaN` for `0 / 0`. The last two columns show where this
 leaves you: `5 % 0` goes through `fmod()` and really is `NaN`, and `NaN != NaN` is
@@ -98,6 +98,21 @@ flavour. There is no unsigned right shift `>>>`, and no `<<<`.
 
 Because the operands are integers, applying a bitwise operator to a double converts it
 by truncation.
+
+A shift count is taken modulo 64, so counts outside the bit width — and negative
+counts — are defined rather than undefined:
+
+```ucode
+print(1 << 64, " ", 1 << 65, " ", 1 >> 64, " ", 1 << -1, "\n");
+```
+```text
+1 2 1 -9223372036854775808
+```
+
+A count of 64 behaves as 0 and a count of 65 as 1. The left shift is carried out on the
+unsigned 64-bit representation and the result is stored back, which is why `1 << -1`,
+a count of 63, comes out as the signed minimum rather than as a value outside the type.
+A double operand is truncated before the count is reduced.
 
 ## Equality and comparison
 
@@ -327,4 +342,4 @@ Knowing what is *not* there saves time:
   the safest habit is to write `===` everywhere and let the type errors tell you where
   a conversion was actually wanted.
 - `sprintf("%J", v)` renders infinity as `1e309` and `NaN` as the string `"NaN"`, so
-  JSON output never contains the non-standard `Infinity` token (see types.c:2113-2126).
+  JSON output never contains the non-standard `Infinity` token (see types.c:3206-3222).

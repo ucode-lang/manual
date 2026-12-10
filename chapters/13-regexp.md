@@ -49,7 +49,7 @@ The two forms are not interchangeable in cost. A literal is a compile-time const
 compiler emits the compiled pattern into the script's constant pool (`compiler.c:81`,
 `uc_compiler_emit_regexp()` at `compiler.c:696`), so it is built once when the script is
 loaded and each evaluation merely references it. `regexp()` is an ordinary function call —
-it runs `regcomp()` every time control passes over it (`types.c:1538`).
+it runs `regcomp()` every time control passes over it (`types.c:2536`).
 
 The difference is invisible for a single match but expensive in a loop. Matching a fixed string 300,000
 times on the development host took 0.51 s with a literal and 0.62 s with `regexp()` in the
@@ -84,25 +84,44 @@ than an arithmetic operation.
 
 ## POSIX, not Perl
 
-The most frequently missing Perl constructs are the character class shorthands, with one
-twist: the lexer rewrites them in regexp **literals**, but only **outside character
-classes**, so `\d` in a literal compiles to the digit class and matches digits, while in
-a string-constructed pattern — or inside a bracket expression — `\d` is just `d`:
+The most frequently missing Perl constructs are the character class shorthands. ucode
+expands `\d`, `\D`, `\w`, `\W`, `\s` and `\S` into the matching POSIX bracket
+expression before the pattern reaches the engine — in a regexp literal and in a pattern
+string passed to `regexp()` alike — but only outside a bracket expression. Inside one, a
+backslash quotes the following character, so `[\d]` is the list holding the letter `d`:
 
 ```ucode
-printf("%J %J %J\n", match("a1b2", /\d+/), match("a1b2", /[\d]/), match("a1b2", regexp("\\d+")));
+printf("%J %J %J %J\n", match("a1b2", /\d+/), match("a1b2", regexp("\\d+")),
+       match("a1b2", /[\d]/), match("d", /[\d]/));
 ```
 ```text
-[ "1" ] null null
+[ "1" ] [ "1" ] null [ "d" ]
 ```
 
-The same applies to `\D`, `\w`, `\W`, `\s` and `\S`: in a literal outside a character
-class each is spelled out as the matching POSIX class, and anywhere else each is the
-ordinary letter. Other escapes are not part of the rewrite — in a literal `\b` is a
-bare `b`, not a word boundary. The safe habit for any pattern that will be built from a
-string is to write `[0-9]`, `[a-z]`, `[:space:]` and friends explicitly. Lookaround is
-absent as well, and unlike a non-matching pattern, it is rejected outright at compile
-time:
+Escape sequences such as `\n`, `\t`, `\xHH`, `\uXXXX` and octal `\NNN` denote
+characters, and a character that is a pattern metacharacter is quoted, so an escape
+never turns into an operator: `/\u002e/` is a literal full stop, not the dot operator:
+
+```ucode
+printf("%J %J\n", match(".", /\u002e/), match("\n", /\u002e/));
+```
+```text
+[ "." ] null
+```
+
+`\b` and `\B` are left to the engine unchanged. The GNU C library reads them as word
+boundaries, so `/\bcd/` matches the `cd` of `ab cd` but not that of `abcd`; POSIX does
+not define them, and a musl-based build may read them differently:
+
+```ucode
+printf("%J %J\n", match("ab cd", /\bcd/), match("abcd", /\bcd/));
+```
+```text
+[ "cd" ] null
+```
+
+Lookaround is absent, and unlike a non-matching pattern it is rejected outright at
+compile time:
 
 ```ucode
 try {
@@ -134,32 +153,55 @@ exclusive rather than to order them.
 
 ## Flags
 
-Three flags are recognised, and only three: `i` for case-insensitive matching, `s` for
-dot-matches-newline, and `g` for global matching. Anything else raises:
+Four flags are recognised: `i` for case-insensitive matching, `s` for dot-all — `.`
+matches a newline — `m` for multi-line anchoring, and `g` for global matching. A flag
+may be repeated, and anything else raises:
 
 ```ucode
 try {
-	regexp("a", "m");
+	regexp("a", "x");
 }
 catch (e) {
 	printf("%s: %s\n", e.type, e.message);
 }
 ```
 ```text
-Type error: Unrecognized flag character 'm'
+Type error: Unrecognized flag character 'x'
 ```
 
-There is no `m` flag because anchors are already newline-aware: `^` matches after a newline
-and `$` before one, with no flag needed — the engine is compiled with `REG_NEWLINE`, except
-when `s` is in effect, in which case `.` is allowed to cross a line boundary:
+Without `m`, `^` and `$` anchor at the start and end of the whole subject. With `m`,
+they anchor at line boundaries — the ones the host engine recognises, which is the
+newline only, so a carriage return before a newline is an ordinary character and the
+Unicode line separators are not line breaks:
 
 ```ucode
-printf("%J %J\n", match("one\ntwo", regexp("^two")), match("line1\nline2", regexp("line2$")));
-printf("%J %J\n", match("a\nb", regexp("a.b")), match("a\nb", regexp("a.b", "s")));
+printf("%J %J\n", match("abc\ndef", regexp("^[a-z]+$")), match("abc\ndef", regexp("^[a-z]+$", "m")));
+printf("%J %J\n", match("abc\r\ndef", regexp("^def$", "m")), match("abc\r\ndef", regexp("^[a-z]+$", "m")));
 ```
 ```text
-[ "two" ] [ "line2" ]
-null [ "a\nb" ]
+null [ "abc" ]
+[ "def" ] [ "def" ]
+```
+
+Anchoring and the dot operator are independent: `m` changes where `^` and `$` anchor
+but does not let `.` cross a newline. Only `s` does that, and `ms` combines the two:
+
+```ucode
+printf("%J %J %J\n", match("a\nb", regexp("a.b")), match("a\nb", regexp("a.b", "m")),
+       match("a\nb", regexp("a.b", "s")));
+```
+```text
+null null [ "a\nb" ]
+```
+
+A negated character list is not made line-aware by `m`: `[^a]` matches a newline like
+any other character, since ucode restores that case to the pattern:
+
+```ucode
+printf("%J\n", match("a\n", regexp("[^a]", "m")));
+```
+```text
+[ "\n" ]
 ```
 
 `i` behaves as expected:
@@ -202,8 +244,18 @@ printf("%J\n", match("ABC abc", regexp("[a-z]+", "g")));
 [ [ "abc" ] ]
 ```
 
-The second example shows `g` without `i` skipping the uppercase run entirely. Note what is
-*not* in the result: no offsets, no match lengths. To know where a match began, the usual
+The second example shows `g` without `i` skipping the uppercase run entirely. A pattern
+that can match nothing contributes an empty element, so `g` reports the empty matches
+as well as the real ones:
+
+```ucode
+printf("%J\n", match("abc", regexp("b*", "g")));
+```
+```text
+[ [ "" ], [ "b" ], [ "" ], [ "" ] ]
+```
+
+Note what is *not* in the result: no offsets, no match lengths. To know where a match began, the usual
 approach is to `match()` and then `index()` against the original string, or to structure
 the pattern so that the interesting part arrives as a group.
 
@@ -249,6 +301,17 @@ printf("[%s] [%s]\n", replace("a1b2c3", regexp("[0-9]", "g"), "X"),
 The optional fourth argument caps the number of replacements, and only has a visible effect
 alongside `g`.
 
+A pattern that matches the empty string does not stall the scan: an empty match consumes
+the character at its position to make progress, and that character is kept in the output
+rather than emitted twice:
+
+```ucode
+printf("[%s]\n", replace("abc", regexp("b*", "g"), "-"));
+```
+```text
+[-a--c-]
+```
+
 The second call on the first line found nothing, and that is the underlying rule rather
 than a further exception: a string second argument is matched literally, never as a
 pattern, so `"[1]"` means the three characters `[`, `1`, `]` and not a bracket expression.
@@ -259,20 +322,37 @@ raising.
 ## Portability
 
 Since the engine is the host C library's, the features beyond core POSIX ERE are a matter
-of which libc was linked in, and should not be relied on across builds. Backreferences are
-the clearest example — a build linked against the GNU C library answers `\1`:
+of which libc was linked in, and should not be relied on across builds. Backreferences
+are the clearest example, and in ucode they are not available at all: a backslash followed
+by a digit is an octal escape sequence, so `\1` denotes the byte `0x01` rather than the
+first capture group:
 
 ```ucode
-printf("%J\n", match("abab", regexp("(a)(b)\\1")));
+printf("%J %J\n", match("abab", regexp("(a)(b)\\1")), match("\x01", /\1/));
 ```
 ```text
-[ "aba", "a", "b" ]
+null [ "\u0001" ]
 ```
 
-but backreferences are not part of POSIX ERE, and a musl-based build — the norm on
-OpenWrt, which is where most ucode scripts end up running — can reject the pattern or match
-it differently. The same caution applies to any construct that seems to work and has no
-POSIX pedigree.
+A pattern is a C string, so an escape that denotes a NUL byte is rejected outright rather
+than compiled:
+
+```ucode
+try {
+	regexp("\\0");
+}
+catch (e) {
+	printf("%s: %s\n", e.type, e.message);
+}
+```
+```text
+Syntax error: Regular expression must not contain NUL
+```
+
+Beyond that, the engine-specific constructs — glibc's `\b`, `\B`, `\<` and `\>` word
+boundaries among them — are not part of POSIX ERE, and a musl-based build, the norm on
+OpenWrt, may read them differently or reject them. The same caution applies to any
+construct that seems to work and has no POSIX pedigree.
 
 The safe discipline for anything that must run on a device is to stick to what POSIX
 guarantees: bracket expressions with character classes, `*`, `+`, `?`, `{n,m}`, groups,

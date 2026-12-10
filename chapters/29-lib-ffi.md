@@ -350,6 +350,49 @@ pointer itself — a vtable or an ops struct filled in from ucode, say — `ffi.
 the tool for it: the closure resource *is* the function pointer, and `set()` / `cast()`
 hand it over in the shape the C struct expects.
 
+### Resolving a symbol directly
+
+`ffi.C.dlsym(name)` looks a symbol up in the global C library namespace without going
+through a declaration list, and it accepts two forms of argument.
+
+A bare symbol name resolves to a pointer: if the name has been declared with `ffi.cdef()`
+the result is a cdata of the declared type, which `ffi.C.wrap()` can turn into a callable
+function; if it has not been declared the result is a `void *` cdata, and `wrap()` refuses
+it. An unresolved bare name returns `null`.
+
+A full declaration is parsed on the spot, the symbol name extracted from it and looked up:
+`ffi.C.dlsym("size_t strlen(const char *)")` needs no prior `cdef()` and yields a pointer
+of the declared type:
+
+```ucode
+import * as ffi from "ffi";
+
+let strlen = ffi.C.dlsym("size_t strlen(const char *)");
+
+printf("%d\n", ffi.C.wrap(strlen)("hello"));
+```
+```text
+5
+```
+
+A declaration that cannot be parsed raises, and a declaration naming a symbol the library
+does not export raises as well:
+
+```ucode
+//! expect: runtime
+import * as ffi from "ffi";
+
+ffi.C.dlsym("int x(");
+```
+```text
+Type error: failed to parse C declaration: 'int x('
+```
+
+This is the entry point for a symbol that is needed once and whose prototype is known —
+`getenv()`, a vendor SDK call, a variable such as `errno` — without declaring the whole
+library around it. The declaration text carries the same obligations as any other: it is
+never checked against the real header, and a wrong prototype produces wrong values.
+
 The remaining limits are the ones that come with runtime binding rather than compiled
 extensions:
 

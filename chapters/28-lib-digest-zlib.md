@@ -10,8 +10,9 @@ The full references are generated from the module sources and published at ucode
 
 ## Hashing with digest
 
-The `digest` module provides eight algorithms, each in two forms: one that hashes a string
-and one that hashes a file.
+The `digest` module provides eight hash algorithms, each in two forms: one that hashes a
+string and one that hashes a file. The SHA family also has keyed variants, the HMAC
+functions, which take a second argument holding the secret key.
 
 | Algorithm | Function | File variant | Output length |
 | --- | --- | --- | --- |
@@ -23,6 +24,10 @@ and one that hashes a file.
 | MD4 | `md4(s)` | `md4_file(path)` | 32 hex chars |
 | MD2 | `md2(s)` | `md2_file(path)` | 32 hex chars |
 | FNV-1a 64 | `fnv1a64(s)` | `fnv1a64_file(path)` | 16 hex chars |
+| HMAC-SHA-1 | `sha1_hmac(s, key)` | `sha1_hmac_file(path, key)` | 40 hex chars |
+| HMAC-SHA-256 | `sha256_hmac(s, key)` | `sha256_hmac_file(path, key)` | 64 hex chars |
+| HMAC-SHA-384 | `sha384_hmac(s, key)` | `sha384_hmac_file(path, key)` | 96 hex chars |
+| HMAC-SHA-512 | `sha512_hmac(s, key)` | `sha512_hmac_file(path, key)` | 128 hex chars |
 
 Every function takes exactly one argument and returns the digest as a lowercase
 hexadecimal string:
@@ -51,10 +56,11 @@ d41d8cd98f00b204e9800998ecf8427e
 ```
 
 Not every build provides every algorithm. `DIGEST_SUPPORT` controls whether the module is
-built at all; `DIGEST_SUPPORT_EXTENDED` adds MD2, MD4, SHA-384 and SHA-512, and is
-commonly left off builds intended for flash-constrained devices. The base set — MD5,
-SHA-1, SHA-256 and FNV-1a — is always present. A function that was not compiled in is
-simply absent, so looking it up yields `null` and calling it raises:
+built at all; `DIGEST_SUPPORT_EXTENDED` adds MD2, MD4, SHA-384, SHA-512 and their HMAC
+variants, and is commonly left off builds intended for flash-constrained devices. The base
+set — MD5, SHA-1, SHA-256, FNV-1a and the HMAC forms of SHA-1 and SHA-256 — is always
+present. A function that was not compiled in is simply absent, so looking it up yields
+`null` and calling it raises:
 
 ```ucode
 import * as dg from "digest";
@@ -129,16 +135,36 @@ reports failure only by returning `null`.
 
 ### What digest does not provide
 
-The module is one-shot. Each call hashes one complete input and returns a complete digest;
-there is no `create()`, no `update()` and no `final()`, so a hash cannot be computed
-incrementally as data arrives. For a stream, the choices are to buffer the data and hash it
-in one call, or to hash the completed file with `md5_file()` or its equivalent.
+There is no incremental interface: the module is one-shot, and every call hashes one
+complete input. What it does provide for authentication is HMAC, the standard keyed hash,
+for the SHA family. The message is the first argument and the secret key the second,
+both must be strings, and anything else returns `null`:
 
-There is no HMAC and no keyed-hash function of any kind in the module. A message
-authentication code has to be assembled from the primitives by hand — a prefix-construction
-`md5(key + message)` is available but is not a secure HMAC — or produced by an external
-tool. The available surface is deliberately narrow: eight hash functions and their file
-forms.
+```ucode
+import * as dg from "digest";
+
+printf("%s\n%s\n%s\n%s\n",
+       dg.sha1_hmac("The quick brown fox jumps over the lazy dog", "key"),
+       dg.sha256_hmac("The quick brown fox jumps over the lazy dog", "key"),
+       dg.sha384_hmac("The quick brown fox jumps over the lazy dog", "key"),
+       dg.sha512_hmac("The quick brown fox jumps over the lazy dog", "key"));
+printf("%s\n", dg.sha1_hmac(123, "key"));
+```
+```text
+de7c9b85b8b78aa6bc8a7a36f70a90701c9db4d9
+f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8
+d7f4727e2c0b39ae0f1e40cc96f60242d5b7801841cea6fc592c5d3e1ae50700582a96cf35e1e554995fe4e03381c237
+b42af09057bac1e2d41708e48a902e09b5ff7f12ab428a4fe86653c73dd248fb82f948a549f7b791a5b41915ee4d1ec3935357e4e2317250d0372afa2ebeeb3a
+(null)
+```
+
+The `_file` forms authenticate the contents of a file with the same key, and return
+`null` on any failure. The key is not hashed first and is not stored; the digest alone is
+returned, so a script that compares a received MAC with one it computes must compare the
+full hexadecimal strings.
+
+The available surface is deliberately narrow: eight hash functions, their file forms and
+the HMAC variants.
 
 The return value is text, not bytes. A digest that must be embedded in a binary protocol
 needs converting first, which is what the hexadecimal functions below are for.
